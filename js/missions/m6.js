@@ -12,6 +12,7 @@ Registry.mission({
   name: T('missions.m6.name'),
   en: 'SECOND ECHELON',
   loc: T('missions.m6.loc'),
+  geo: { lat: 12, lon: 134 },
   date: '2078.04.04 / 0620L',
   altStart: 18000,
   speedStart: 500,

@@ -11,6 +11,7 @@ Registry.mission({
   name: T('missions.m4.name'),
   en: 'OPEN WATER',
   loc: T('missions.m4.loc'),
+  geo: { lat: 12.5, lon: 132.667 },
   date: '2078.03.27 / 1430L',
   altStart: 5200,
   speedStart: 360,

@@ -8,6 +8,7 @@ Registry.mission({
   name: T('missions.m3.name'),
   en: 'THE LINE',
   loc: T('missions.m3.loc'),
+  geo: { lat: 12, lon: 134 },
   date: '2078.03.22 / 0740L',
   altStart: 19500,
   speedStart: 520,

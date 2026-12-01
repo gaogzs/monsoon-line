@@ -21,6 +21,11 @@
    （正午 / 上午午后 / 金色时段 / 黄昏），不做夜战；真方位按本关 axis 换成世界方向。
    注意 mission.time 是"一天中的时刻"，与 world.time（本局已过时间）无关。
 
+   地理位置（每关都写）：
+     geo: { lat, lon }             任务发生的纬度 / 经度（十进制度，北纬 / 东经为正）
+   简报页的缩略世界图（js/ui/worldmap.js）用十字标出它；数据来自各关 loc 里的度分，
+   loc 没写度分的关用分水群岛中心 12°N 134°E。世界地理见 docs/world/GEOGRAPHY.md。
+
    战区边界（每关都写）：
      arena: { cx, cz, half, warn }   世界米，方形；half = 真边界到中心的距离，warn = 警告区宽度
    越过边界玩家会渐黑并失败，AI 在警告区内被软转向拉回；取值依据见 tools/test/probes/probe-extent.js。

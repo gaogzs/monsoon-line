@@ -12,6 +12,7 @@ Registry.mission({
   name: T('missions.m10.name'),
   en: 'THE WINDOW',
   loc: T('missions.m10.loc'),
+  geo: { lat: 11.633, lon: 133.433 },
   date: '2078.04.19 / 1005L',
   altStart: 4800,
   speedStart: 340,

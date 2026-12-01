@@ -11,6 +11,7 @@ Registry.mission({
   name: T('missions.m5.name'),
   en: 'SILENT BEACONS',
   loc: T('missions.m5.loc'),
+  geo: { lat: 11.333, lon: 133.167 },
   date: '2078.03.31 / 1800L',
   altStart: 9000,
   speedStart: 400,

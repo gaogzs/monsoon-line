@@ -39,6 +39,7 @@ Registry.mission({
   name: T('missions.m8.name'),
   en: 'FLINT',
   loc: T('missions.m8.loc'),
+  geo: { lat: 13.083, lon: 134.5 },
   date: '2078.04.14 / 0815L',
   altStart: 6000,
   speedStart: 380,

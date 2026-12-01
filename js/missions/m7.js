@@ -11,6 +11,7 @@ Registry.mission({
   name: T('missions.m7.name'),
   en: 'IN THE FOG',
   loc: T('missions.m7.loc'),
+  geo: { lat: 11.917, lon: 132.333 },
   date: '2078.04.09 / 1850L',
   altStart: 2200,
   speedStart: 330,

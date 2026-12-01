@@ -25,6 +25,7 @@ Registry.mission({
   name: T('missions.m9.name'),
   en: 'SUPPLY LINE',
   loc: T('missions.m9.loc'),
+  geo: { lat: 12.667, lon: 135.167 },
   date: '2078.04.16 / 1430L',
   altStart: 5000,
   speedStart: 360,

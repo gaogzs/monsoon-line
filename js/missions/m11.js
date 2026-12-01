@@ -5,6 +5,7 @@ Registry.mission({
   name: T('missions.m11.name'),
   en: 'BROADSIDE',
   loc: T('missions.m11.loc'),
+  geo: { lat: 12.333, lon: 134.667 },
   date: '2078.04.22 / 1610L',
   altStart: 6000,
   speedStart: 380,

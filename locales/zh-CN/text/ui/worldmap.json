@@ -1,0 +1,11 @@
+{
+  "ui": {
+    "worldmap": {
+      "WorldMap": {
+        "draw": {
+          "monsoon": "季风线 北纬 12°"
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ Registry.mission({
   name: T('missions.sk1.name'),
   en: 'THE FOURTH WEEK',
   loc: T('missions.sk1.loc'),
+  geo: { lat: 12, lon: 134 },
   date: T('missions.sk1.date'),
   altStart: 6000,
   speedStart: 350,

@@ -8,6 +8,7 @@ Registry.mission({
   name: T('missions.m1.name'),
   en: 'FIRST RAIN',
   loc: T('missions.m1.loc'),
+  geo: { lat: 12.067, lon: 134.183 },
   date: '2078.03.14 / 0612L',
   altStart: 7600,
   speedStart: 320,

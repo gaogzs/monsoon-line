@@ -11,6 +11,7 @@ Registry.mission({
   name: T('missions.m12.name'),
   en: 'COMMAND POST',
   loc: T('missions.m12.loc'),
+  geo: { lat: 11.083, lon: 134.75 },
   date: '2078.04.25 / 0550L',
   altStart: 17000,
   speedStart: 480,

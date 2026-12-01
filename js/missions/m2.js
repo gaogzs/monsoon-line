@@ -8,6 +8,7 @@ Registry.mission({
   name: T('missions.m2.name'),
   en: 'UNDER THE ANVIL',
   loc: T('missions.m2.loc'),
+  geo: { lat: 11.8, lon: 133.867 },
   date: '2078.03.19 / 0555L',
   altStart: 1400,
   speedStart: 340,

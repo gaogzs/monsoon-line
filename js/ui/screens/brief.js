@@ -131,6 +131,14 @@
 
     document.getElementById('bIntel').innerHTML = m.intel;
     drawMap(m);
+    drawWorld(m);
+  }
+
+  /* 缩略世界图：另开一个 canvas（#worldCv），不碰上面战术图的 drawMap；十字 = 任务发生位置（mission.geo） */
+  function drawWorld(m) {
+    var cv = document.getElementById('worldCv');
+    if (!cv || typeof WorldMap === 'undefined') return;
+    WorldMap.draw(cv, { markers: m.geo ? [{ lat: m.geo.lat, lon: m.geo.lon }] : [] });
   }
 
   function drawMap(m) {
