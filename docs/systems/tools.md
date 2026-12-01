@@ -12,7 +12,7 @@ tools/
 ├── test/        测试与回归：smoke  snapshot-data  golden  golden-render  probe-perf  text-census  check-locales
 │   ├── probes/    各类探针：probe-balance / blast / ccip / ciws / envelope / footprint / gunlead / missions / range / turret 等
 │   └── baseline/  各基线：data.json  golden.json  golden-render.json  perf.json  text-census.json
-├── build/       生成与发版：gen-index  gen-pages  gen-locales  fmt-locales  extract-text  extract-html（一次性）
+├── build/       生成与发版：gen-index  gen-pages  gen-locales  gen-geo  fmt-locales  extract-text  extract-html（一次性）
 │                            release  stamp-version  rename-aircraft
 ├── render/      预览出图：render-units / ships / planform / mounts  shot-unitview  probe-render；输出在 render/out/（gitignore）
 └── lib/         sim（后台模拟）  scripts（脚本清单）  strict-json  raster  root（仓库根路径）
@@ -465,6 +465,7 @@ node tools/test/probes/probe-blast.js --flare      投弹时机实验：srm 来�
 | `node tools/build/fmt-locales.js` | 把 `locales/` 下全部 JSON 规范化（2 空格缩进、UTF-8、结尾换行）；重复键等问题直接报错而不是悄悄丢一个 | 有错为 1 |
 | `node tools/test/check-locales.js` | 脚本里静态写出的 `T('键')` / `T.pick('键')` 与页面模板里的 `{{html.键}}` 必须存在；没有被引用的键只给警告（可能被动态拼接，也可能是死文本）；各语言 `text.gen.js` 与 JSON 同步；JSON 本身合规 | 有错误为 1 |
 | `node tools/test/text-census.js [--check \| --write]` | 统计脚本里剩余的含中文的字符串字面量（跳过注释）。不带参数：按文件打印；`--check`：对照允许清单 `baseline/text-census.json`，**只许缩小**；`--write`：把当前数字写成新清单（只在清单缩小时用） | `--check` 超出为 1 |
+| `node tools/build/gen-geo.js [--check] [--svg] [--seed N] [--rise X] [--eps E] [--nm M]` | 生成 `js/data/geo/world.js`（世界地图的海岸线：板块骨架 → 高程场 → 等高线，固定种子，同一组参数永远同一份文件）；`--check` 只检查是否与现场重新生成的一致；`--svg` 另写评审草图 `docs/world/geography-draft.svg`。改板块 / 岛弧 / 种子 / 海面上升量都在脚本里，做法见 [GEOGRAPHY.md](../world/GEOGRAPHY.md) | `--check` 不一致为 1 |
 | `node tools/build/gen-pages.js [--check] [--pseudo]` | 从模板片段 + 文本生成各语言页面副本 `locales/<语言>/html/index.html` 与根目录启动器 `index.html`；`--check` 只检查是否过期；`--pseudo` 另生成 `locales/pseudo/html/index.html`（静态文本也包成 `⟦…⟧`，gitignore，仅开发） | 模板 / 文本有错误或（`--check` 时）过期为 1 |
 | `node --expose-internals tools/build/extract-text.js [--write] [--only 前缀]` | 半自动提取：把脚本里含中文的字符串字面量写进 `locales/zh-CN/text/**.json`，并把字面量换成 `T('键')`。不带 `--write` 只报告；需要 `--expose-internals`（借 Node 内置的 acorn，不给项目加依赖）。批次 1 迁移时用的，现在跑应当提取 0 条 | 0 |
 | `node tools/build/extract-html.js <旧 index.html> [--write]` | **一次性迁移**：把旧的单文件 `index.html` 拆成 `locales/_html/` 片段 + `locales/zh-CN/text/html/*.json`。留着只是为了说明当初怎么拆的；日常改页面直接改片段与 JSON | 缺参数为 1 |

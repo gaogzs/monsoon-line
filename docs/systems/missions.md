@@ -310,7 +310,7 @@ HUD 不标 10 km 外的（`js/ui/hud/radar.js` 的 `farCell()`，罗盘 / 雷达
 | `no` | 简报、开场 banner、结算副标题 | `'OPERATION 01'` |
 | `name` / `en` | 同上 | 中文名（`T('missions.<id>.name')`）/ 英文名 |
 | `loc` / `date` | 简报页 | 地点、任务时间 |
-| `geo` | 简报页缩略世界图（`js/ui/screens/brief.js` 的 `drawWorld`） | `{ lat, lon }`，十字标出任务位置；`loc` 里有度分的关直接换算，没有度分的关（m3 / m6 / sk1）用分水群岛中心 12°N 134°E。字段约定见 `js/missions/_schema.js` |
+| `geo` | 简报页缩略世界图与地区放大图（`js/ui/screens/brief.js` 的 `drawWorld` / `drawRegion`） | `{ lat, lon }`，十字标出任务位置；`loc` 里有度分的关直接换算，没有度分的关（m3 / m6 / sk1）用分水群岛中心 12°N 134°E。字段约定见 `js/missions/_schema.js` |
 | `altStart` / `speedStart` | `startMission` | 初始高度/速度，**会被 `spawn()` 覆盖**（见坑 §8.1） |
 | `timeLimit` | `startMission`（`js/engine/game/mission-start.js`）→ `world.timeLimit/timeLeft`；`js/engine/game/update.js` 主循环、`js/ui/hud/` 的 `drawObjective`、`finish()` | 关卡时限（秒）。`0` = 无时限。**归零即判负，由主循环统一处理**，任务脚本不需要自己写倒计时（`m10` 用了 300 秒） |
 | `arena` | `js/engine/world/arena.js` 的 `Arena.state`（`update` 每帧对玩家算）；雷达边界线；AI 软转向（`engine/ai/brain.js`） | 战区边界 `{ cx, cz, half, warn }`（世界米，方形）。**每关必写**，取值见 §3.1 |
