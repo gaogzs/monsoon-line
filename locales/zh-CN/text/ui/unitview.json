@@ -357,6 +357,9 @@
           "s2": "<div class=\"uv-panel\"><div class=\"uv-cap\">矢量识别图</div><canvas class=\"uv-plan\" id=\"uvPlan\"></canvas></div>",
           "s3": "<p>（暂无设定）</p>",
           "s4": "<h4 class=\"uv-h4\">武器参数</h4>"
+        },
+        "notes": {
+          "title": "设计手记"
         }
       },
       "tagsLabel": "机制标签"

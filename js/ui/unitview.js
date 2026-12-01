@@ -577,8 +577,22 @@ var UnitView = (function () {
 
     h += '<h4 class="uv-h4">' + (isAir ? T('ui.unitview.UnitView.html.s11') : T('ui.unitview.UnitView.html.s12')) + '</h4>';
     h += isAir ? aircraftParams(r) : shipParams(r);
+    h += notesHtml(isAir ? ['aircraft'] : ['ships', 'platforms'], r.id);
 
     return h;
+  }
+
+  /* 设计手记：键 <组>.<id>.devnote，缺失就整块不输出，所以可以逐单位慢慢补。
+     原生 <details>，默认折叠，不需要 mount 里再绑事件。 */
+  function notesHtml(groups, id) {
+    for (var i = 0; i < groups.length; i++) {
+      var key = groups[i] + '.' + id + '.devnote';
+      if (T.has(key)) {
+        return '<details class="uv-notes"><summary>' + T('ui.unitview.UnitView.notes.title') +
+          '</summary><div class="cx-text">' + T(key) + '</div></details>';
+      }
+    }
+    return '';
   }
 
   /* 武器单页：版式与机型页相同 —— 左栏 3D + 矢量图，右栏设定，下面参数表 */
@@ -594,6 +608,7 @@ var UnitView = (function () {
     h += '</div><div class="uv-right"><div class="uv-desc cx-text">' +
       (w.desc ? '<p>' + w.desc + '</p>' : T('ui.unitview.UnitView.weaponHtml.s3')) + '</div></div></div>';
     h += T('ui.unitview.UnitView.weaponHtml.s4') + weaponParams(w);
+    h += notesHtml(['weapons'], w.id);
     return h;
   }
 

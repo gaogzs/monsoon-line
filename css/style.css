@@ -378,6 +378,11 @@ table.score tr.hi td:last-child{ color:var(--amber); font-weight:700; }
   margin:22px 0 8px; border-bottom:1px solid var(--line); padding-bottom:5px; }
 .uv-para th{ width:150px; }
 .uv-neutral{ color:var(--amber); }
+.uv-notes{ margin:22px 0 8px; border:1px solid var(--line); background:#060b10; max-width:760px; }
+.uv-notes summary{ cursor:pointer; padding:8px 12px; font-family:var(--mono); font-size:12px;
+  color:var(--amber); letter-spacing:2px; }
+.uv-notes[open] summary{ border-bottom:1px solid var(--line); }
+.uv-notes .cx-text{ padding:4px 14px 10px; }
 
 /* ============================================================
    操作说明
