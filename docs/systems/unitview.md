@@ -343,3 +343,14 @@ node tools/render/shot-unitview.js   # 无头 Chrome 截详情页的布局（需
 
 前者验证**模型**画得对不对（走离屏 canvas，看不见 CSS），
 后者验证**布局**对不对。两个都要跑，因为它们验证的是不同的东西。
+
+## 设计手记（v3.8）
+
+详情页底部可以有一块**折叠的"设计手记"**：开发背景、取舍、被砍掉的方案。
+
+- 键 `<组>.<id>.devnote`，组 = `aircraft` / `ships` / `platforms` / `weapons`，写在各单位已有的文本文件里（`locales/<语言>/text/aircraft/<id>.json` 等），紧挨 `desc`。**没有新建 `codex/devnotes/` 目录**（原计划里有），因为 `desc` 就在同一个文件里，加键最省事。
+- `notesHtml(groups, id)`（`js/ui/unitview.js`）按顺序试每个组：`T.has(key)` 为真就返回 `<details class="uv-notes"><summary>设计手记</summary>…</details>`，否则返回空串，所以**可以逐单位慢慢补，没有技术债**。机型和舰船 / 平台页接在参数表之后（`html()`），武器页接在 `weaponParams` 之后（`weaponHtml()`）。
+- 原生 `<details>`，默认折叠，不需要 `mount()` 绑事件；`bindCodexUnits` 的委托只认 `data-unit` / `data-unit-back`，点 `<summary>` 不会误触发。每次 `buildCodex()` 重画页面，开合状态随之复位。
+- 样式 `.uv-notes`（`css/style.css`，紧跟 `.uv-neutral`）。标题文字是 `T('ui.unitview.UnitView.notes.title')`。
+- 目前只有两条示例：`aircraft.albatross.devnote`（顺带解释了"挂点是标准化挂架接口，一个点挂多联装挂架 / 弹链模块，总弹数 = 挂点数 × `perPoint`"）、`ships.atoll.devnote`。
+- `tools/test/check-locales.js` 看不穿 `T(groups[i] + '.' + id + '.devnote')` 这种拼接，会对这两个键报"没有脚本引用"的**警告**（不是错误），属预期。

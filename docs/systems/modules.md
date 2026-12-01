@@ -80,6 +80,8 @@
 | `Combat` `Turret` `Route` `Ballistics` `SFX` | `engine/*.js` | 见各自的 systems 文档 |
 | `Renderer` `RenderGL` | `render/render.js` `render/render-gl.js` | 见 [rendering.md](rendering.md) |
 | `UnitView` `HudFx` `Radio` `SysNote` `CODEX` | `ui/` | 见 [unitview.md](unitview.md)、[hud.md](hud.md)、[codex.md](codex.md) |
+| `WorldMap` | `ui/worldmap.js` | `draw(canvas, { markers, focus, climate })`：画世界地图（经纬网 / 气候叠加层 / 旧、现海岸线 / 分水群岛与环礁 / 北纬 12° 季风线 / 十字标记）。独立 IIFE 全局，无 `$`、不进 `zz-api`；数据读 `WORLD_GEO`，只在函数体内读。简报页 `drawWorld`（`#worldCv`）与资料库 `geo1` 共用 |
+| `WORLD_GEO` | `data/geo/world.js` | **纯常量**，不走 `Registry`（不是"一个单位一个文件"的数据）：`window` `seaRise` `old` / `now`（旧 / 现海岸线的平铺环）`isles` `atolls` `monsoon`。轮廓由 [GEOGRAPHY.md](../world/GEOGRAPHY.md) 的"板块骨架 + 高程场"生成，固定种子 11 |
 
 ## 机库视图（`Game.$.hangarView`）
 

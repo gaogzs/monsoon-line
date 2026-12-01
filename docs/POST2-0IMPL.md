@@ -32,7 +32,7 @@
 | 4 | **v3.5** | 地图边界；整备点（含暂停整备界面；含界外整备区） | 1、2（失败原因） | **已完成** |
 | 5 | **v3.6** | AI 强化：技能值、外围游走 / 回头、友军独立 AI、撤离；Radio 队列与条件触发无线电；半主动雷达弹（**仅锁定时受引导**） | 3、4 | **已完成**（v3.6 已发版） |
 | 6 | **v3.7** | 新单位：轻型舰载 VTOL（可玩）、国土防卫重型战机（可玩）、战斗轰炸机（可玩）、航空巡洋舰、战略制空支援机、浮空平台武器、敌方无人机、友方有人机的无人僚机 | 5 | **已完成（待发版，v3.7）**；实施记录见 6.8 |
-| 7 | **v3.8** | 资料库追加背景、世界地图 | W | |
+| 7 | **v3.8** | 资料库追加背景、世界地图 | W | **已完成（待发版，v3.8）**；实施记录见 7.4 |
 | 8 | **v3.9** | 关卡重构：友军编成、上游空军呼号、无线电填充、剧情文案 | 4、5、6、W | |
 | 9 | **v3.10** | 地形、城市与场景类型（海洋 / 海岸 / 岛屿 / 内陆）；遮挡锁定与导弹追踪 | 1、2（死因）、3、4、5（FovWatch） | |
 | 10 | **v3.11** | 全新战役 | 全部 | |
@@ -1457,7 +1457,24 @@ droneCarrier: {
 
 ### 7.3 发版
 
-文档：`docs/systems/codex.md`、`unitview.md`、`modules.md`（新增 `worldmap.js` 与 `data/geo`）、`docs/world/SETTING.md`、`docs/world/CAMPAIGN.md`。页面模板（`locales/_html/`）里若新增 canvas / 折叠区，要重跑 `tools/build/gen-pages.js`。发 v3.6。
+文档：`docs/systems/codex.md`、`unitview.md`、`modules.md`（新增 `worldmap.js` 与 `data/geo`）、`docs/world/SETTING.md`、`docs/world/CAMPAIGN.md`。页面模板（`locales/_html/`）里若新增 canvas / 折叠区，要重跑 `tools/build/gen-pages.js`。发 v3.8。
+
+### 7.4 实施记录与出入（v3.8，已完成，未发版）
+
+**7.1 设计手记**：`js/ui/unitview.js` 的 `notesHtml(groups, id)`，原生 `<details>`，缺键不显示。**出入**：键不放 `codex/devnotes/`，而是 `<组>.<id>.devnote`，写在各单位已有的 `aircraft/<id>.json` / `ships/<id>.json` 里、紧挨 `desc`（那个目录原计划新建，没有必要）。目前只有信天翁、环礁号两条示例；"挂点是标准化挂架接口"那条说明放在信天翁的手记里。其余单位的手记内容按兴趣慢慢补，没有技术债。
+
+**7.2 世界地图**
+- **地理**：先出评审稿 `docs/world/GEOGRAPHY.md` + `docs/world/geography-draft.svg`，评审时否决了三版（星形随机多边形太圆、随机撒陆块太平均、墨卡托 + 东西相接太难看，已回滚），最后定的做法：手工定 17 个**板块点**和 5 条**岛弧**作骨架 → 算全图高程场（板块椭圆距离 + 坐标扭曲 + 五层分形噪声）→ 在栅格上用行进方块提取等高线，高程 0 = 旧海岸线，高程 `seaRise`（0.055）= 现海岸线。固定种子 11，等距圆柱，窗口西经 75° – 东经 184°、南纬 65° – 北纬 85°。**出入**：新旧海岸线不是手画的两条线，而是同一个高程场的两条等高线，平缓低地自然淹得宽；点数不是计划的 300–600，而是约 3000（旧 1554 + 现 1489，34 KB），因为碎世界的海岸更长。
+- **数据** `js/data/geo/world.js`：纯常量 `WORLD_GEO`，不走 `Registry`。
+- **绘制** `js/ui/worldmap.js`：独立 IIFE 全局 `WorldMap.draw(canvas, { markers, focus, climate })`，`focus` 可放大到某处。
+- **关卡**：13 关都有 `geo: { lat, lon }`（`loc` 里有度分的直接换算，m3 / m6 / sk1 用群岛中心 12°N 134°E）；`js/missions/_schema.js` 加了字段说明。简报页在 `#mapCv` 下面另开 `#worldCv`（360 × 208），`brief.js` 的 `drawWorld(m)` 画十字，**没动 `drawMap`**。
+- **资料库**：新条目 `geo1`（`js/ui/codex/entries/geo1.js`，`order: 25`，「世界 / WORLD」），`mount()` 画图。
+- **探针** `tools/test/probes/probe-geo.js`：数据格式、关卡 `geo`、分水海盆核心区无陆地、现海岸线是旧海岸线的子集且陆地更小、`WorldMap.draw` 四种画法不抛错。
+
+**没做 / 没验证的**
+- 简报页只有一张全球图：13 关全落在约 2° × 2° 里，十字在缩略图上几乎重合；`WorldMap.draw` 已支持 `focus`，要加"分水海盆放大图"只需再放一个 canvas。
+- 生成地形的脚本目前**不在仓库里**（只在临时目录），入库的是导出的多边形。要换种子、改板块或改海面上升幅度，需要先把脚本入库。
+- 实际页面效果（简报页十字位置、资料库地图、折叠区）没有在浏览器里看过，只跑了探针、语言包检查和 smoke。
 
 ---
 

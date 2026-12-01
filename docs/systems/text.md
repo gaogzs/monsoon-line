@@ -20,7 +20,7 @@ T.has('some.key')                        // 键是否存在
 - 叶子类型：字符串，或字符串数组（同一事件的多个说法）。其它类型一律报错（`tools/lib/strict-json.js`；同一对象里的重复键也报错，而不是像 `JSON.parse` 那样悄悄取最后一个）。
 - 键名每一段只允许 `[A-Za-z0-9_-]`，段内不得含 `.`，不得以数字开头。
 - 文本里可以带现有的 HTML 标记（`<b>` `<i>` `<br>` `<p>` `<h4>` `<span class>` `<table>` …）；占位只有一种写法 `{{路径}}`。
-- 文件划分是软约定：`locales/<语言>/text/` 下按代码位置分目录——`aircraft/<id>.json`、`weapons/<id>.json`、`ships/<id>.json`、
+- 文件划分是软约定：`locales/<语言>/text/` 下按代码位置分目录——`aircraft/<id>.json`、`weapons/<id>.json`、`ships/<id>.json`（机型 / 舰船文件里可以有 `devnote` 键 = 详情页的设计手记，见 [unitview.md](unitview.md)）、
   `platforms/`、`turretGuns/`、`missions/<id>.json`、`campaigns/`、`codex/<页>.json`、`data/`、`core/`、`engine/`、`ui/`（含 `ui/hud/`、`ui/screens/`）、
   `render/`、`boot/`、`html/`（页面静态文字）；单文件尽量 ≤ 800 行（现有个别文件略超）。
 

@@ -4,7 +4,7 @@
 
 一句话职责：**`js/ui/codex/` 只提供数据与"生成函数"**——不碰 DOM、不写样式、不决定导航；条目在 `Game` 里被遍历、拼字符串、塞进 `#codexNav` / `#codexBody`。
 
-> **v3.0.0 之前**整个资料库是一个叫 `js/codex.js` 的文件，里面一个巨大的 `CODEX` 数组字面量。现在一条一个文件（`js/ui/codex/entries/<id>.js`，共 24 个：`w1 w2 t1–t5 s1–s5 f1–f7 cmp1 cmp2 inv1–inv3`），用 `Registry.codexEntry({ order, cat, id, title, sub, html | build, mount? })` 注册；`order` 决定导航顺序（`w1`=10 … `t1`=30 … `f1`=120 … `cmp1`=190 · `t5`=210 · `inv1`=220 `inv2`=230 `inv3`=240）。条目里所有玩家可见的文字都不在 js 里，而在 `locales/<语言>/text/codex/<id>.json`，代码里写 `T('codex.<id>.html')` 一类的键（见 [text.md](text.md)）。
+> **v3.0.0 之前**整个资料库是一个叫 `js/codex.js` 的文件，里面一个巨大的 `CODEX` 数组字面量。现在一条一个文件（`js/ui/codex/entries/<id>.js`，共 25 个：`w1 w2 geo1 t1–t5 s1–s5 f1–f7 cmp1 cmp2 inv1–inv3`），用 `Registry.codexEntry({ order, cat, id, title, sub, html | build, mount? })` 注册；`order` 决定导航顺序（`w1`=10 · `w2`=20 · `geo1`=25 … `t1`=30 … `f1`=120 … `cmp1`=190 · `t5`=210 · `inv1`=220 `inv2`=230 `inv3`=240）。条目里所有玩家可见的文字都不在 js 里，而在 `locales/<语言>/text/codex/<id>.json`，代码里写 `T('codex.<id>.html')` 一类的键（见 [text.md](text.md)）。
 
 > 世界设定的完整散文版本在 [docs/world/SETTING.md](../world/SETTING.md)，战役情节在 [docs/world/CAMPAIGN.md](../world/CAMPAIGN.md)。
 > 两者的关系是本文件最需要注意的部分，见下文「与 SETTING.md 的关系」。
@@ -15,7 +15,7 @@
 
 | 项 | 事实 |
 |---|---|
-| 文件 | `js/ui/codex/entries/<id>.js`（24 条，各一个文件）、`_lib.js`（占位符表 `_CX_VALS` / `_cxFill` / `_CX_GUN_OWNER` 等辅助）、`_schema.js`（仅头注释）、`zz-seal.js`（封存 + 格式化函数） |
+| 文件 | `js/ui/codex/entries/<id>.js`（25 条，各一个文件）、`_lib.js`（占位符表 `_CX_VALS` / `_cxFill` / `_CX_GUN_OWNER` 等辅助）、`_schema.js`（仅头注释）、`zz-seal.js`（封存 + 格式化函数） |
 | 加载位置 | 脚本顺序由 `tools/build/gen-index.js` 决定：层顺序 `core → data → models → missions → engine → render → ui → boot`，`js/ui/codex/` 属于 `ui` 层，**在 `js/data/` 与 `js/engine/` 之后**（层内 `_` 开头的先、`zz-` 开头的后，所以顺序是 `_lib.js` → `entries/*` → `zz-seal.js`） |
 | 依赖 | 静态条目零依赖；图鉴条目在 `build()` 里读 `AIRCRAFT` / `WEAPONS` / `SHIPS` |
 | 输出 | `zz-seal.js` 调 `Registry.sealCodex()`，得到全局 `CODEX`（按 `order` 排好的数组）；辅助函数 `_hpKind` `_capLabel` `_rngTxt` `_seekerLabel` `weaponGuidance`（还有 `_fuzeTxt` / `_blastTxt`）也在 `zz-seal.js` 里挂成全局 |
@@ -27,7 +27,7 @@
 
 ## 数据结构：`CODEX` 条目
 
-`CODEX` 是一个数组（24 条：21 静态 + 3 动态），元素有两种形态。每条的 `html` / `title` / `sub` 在条目文件里是 `T('codex.<id>.xxx')`（`html` 里可含 `{{键}}` 占位符，见下）。
+`CODEX` 是一个数组（25 条：22 静态 + 3 动态），元素有两种形态。每条的 `html` / `title` / `sub` 在条目文件里是 `T('codex.<id>.xxx')`（`html` 里可含 `{{键}}` 占位符，见下）。
 
 | 字段 | 类型 | 静态条目 | 动态条目 | 缺了会怎样 |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@
 | `sub` | string | ✅ | ✅ | 正文标题下那行变成 `undefined`（没有兜底判断） |
 | `html` | HTML string | ✅ | ❌ | — |
 | `build` | function | ❌ | ✅ | 两者都没有时正文为空（不会报错） |
-| `mount` | function | 可选 | 可选 | 没有就不调。`buildCodex()`（`js/ui/screens/codex.js`）在 `innerHTML` 写完之后调它，给条目挂需要真 DOM 的小部件（目前只有 `s4` 的 3D 预览） |
+| `mount` | function | 可选 | 可选 | 没有就不调。`buildCodex()`（`js/ui/screens/codex.js`）在 `innerHTML` 写完之后调它，给条目挂需要真 DOM 的小部件（`s4` 的 3D 预览、`geo1` 的世界地图） |
 
 渲染逻辑只有这一行在做分派：
 
@@ -49,13 +49,13 @@ var body = typeof e.build === 'function' ? e.build() : (e.html || '');
 
 ---
 
-## 条目清单（24 条）
+## 条目清单（25 条）
 
 数组顺序 = 导航顺序。分类标题**不是预定义的**，而是顺序扫描时 `cat` 变化就插一个标题。
 
 | cat | 条目 |
 |---|---|
-| 世界 / WORLD | `w1` 季风线 · `w2` 下游：一场有理由的战争 |
+| 世界 / WORLD | `w1` 季风线 · `w2` 下游：一场有理由的战争 · `geo1` 世界地图：被海切碎的世界 |
 | 技术 / TECH | `t1` 平流层作战 · `t2` 自适应循环发动机 · `t3` 认知电子战 · `t4` 定向能武器的三条铁律 |
 | 兵器 / SYSTEMS | `s1` 不可逃逸区与冲压空空弹 · `s2` 为什么 2078 年还有机炮 · `s3` 有人-无人编队 · `s4` 调节单元：怎么打一个气球 · `s5` 海面上的东西 |
 | 势力 / FACTIONS | `f1` 上游公约 · `f2` 下游同盟 · `f3` 分水群岛国 · `f4` 调节场管理局 · `f5` 南回契约 · `f6` 高纬联合 · `f7` 环外共同体 |
@@ -196,6 +196,8 @@ if (typeof e.mount === 'function') e.mount();   // DOM 就位之后再挂
 **`s4` 的 3D 预览**：正文里放一个 `<canvas class="uv-3d" id="cxCell3d">`，`mount()` 取到它后调
 `UnitView.mountModel(cvs, MODELS.cell)` —— 与机型详情页同一个转台。离开页面由 `UnitView.stop()` 收尾，和以前一样。
 `smoke.js` 检查 `s4.mount` 存在且调用不抛异常。
+
+**`geo1` 的世界地图**（v3.8）：正文里放一个 `<canvas class="cx-world" id="cxWorldCv">`，`mount()` 取到它后调 `WorldMap.draw(cvs, { markers: [{ lat: 12, lon: 134 }] })`，十字标出分水群岛。地图本身（经纬网、旧 / 现海岸线、气候叠加层、季风线）画在 `js/ui/worldmap.js`，数据在 `js/data/geo/world.js`（见 [modules.md](modules.md)）。`mount()` 在没有 `WorldMap` 或没有 canvas 时静默返回。
 
 **全部是 `innerHTML` 直拼**：条目里的 HTML（`<table class="cx-table">` `<h4>` `<span class="am">`）会原样生效；`title` / `sub` 缺字段就渲染成字面量 `undefined`。
 

@@ -28,7 +28,7 @@
 - 舰船 / 平台的炮位与发射器写在各自文件的 `mounts` / `launchers` 字段里；加固与机炮抗性写在 `data/targets/*.js`（`tags: ['hard']`、`gunResist`），全局 `TARGETS[model]` 按模型名取。**批次 6.6 起设施也能带自卫火力**：`targets/*.js` 可选 `sam`（旋转架舰空弹 id，落到 `t.weapon`）/ `mounts` / `launchers`（写法同舰船，用 `_m()` / `_L()`），`spawnTarget` 取来 `Turret.attach`，关卡传 `armed: false` 关掉；目前只有 `relay`（旋转架 `dl9` + 机头 / 机尾各一座 `ciws20`，各留约 50° 死角）；中立单位（team 2）不开火，所以别给调节单元写。
 - 武器的布尔机制标记（`twinSeeker` `decoyMemory` `reAcquire` `hobs` `penetrator` `antiRadar` `silentLock` `passive` `unguided` `ballistic` `highAltImmune`）写成 `tags` 数组，运行时读 `w.tags.xxx`；机型 / 设施的 `unmanned` `hard` `regulator` `relay` `sam` `cullFar` 同理。标签在 `js/core/tags.js` 声明，见 [tags.md](tags.md)。
 - 玩家可见的文字（`name` / `cn` / `desc` / `role` …）在数据里写成 `T('weapons.srm.desc')` 这样的调用，文本本身在 `locales/zh-CN/text/weapons/srm.json` 等处。desc 里的 `{{字段}}` 模板仍由 `js/data/zz-seal.js` 在封存之后展开。
-- `js/data/zz-seal.js` 调 `Registry.sealData()` 生成消费者读的全局：`AIRCRAFT` / `SHIPS` / `PLATFORMS`（数组，按 `order`）、`WEAPONS` / `TURRET_GUNS`（按 id 为键的对象）、`TARGETS`；之后该层冻结，再注册会抛错。`CALLSIGN` / `CS_DOWNSTREAM`（`callsigns/`）、`VOICES`（`voices.js`）与 `rules.js` 里的函数是普通全局。
+- `js/data/zz-seal.js` 调 `Registry.sealData()` 生成消费者读的全局：`AIRCRAFT` / `SHIPS` / `PLATFORMS`（数组，按 `order`）、`WEAPONS` / `TURRET_GUNS`（按 id 为键的对象）、`TARGETS`；之后该层冻结，再注册会抛错。`CALLSIGN` / `CS_DOWNSTREAM`（`callsigns/`）、`VOICES`（`voices.js`）与 `rules.js` 里的函数是普通全局；`geo/world.js` 的 `WORLD_GEO`（世界地图的海岸线与气候参数，v3.8）也是普通全局，不进 `Registry`，只由 `js/ui/worldmap.js` 读。
 
 **加载顺序仍是契约的一部分**：`js/ui/codex/` 的条目可能早于 `js/data/` 求值，所以凡是要读 `AIRCRAFT` / `WEAPONS` 的图鉴代码，必须包在函数体里等 `build()` 被调用时才求值（图鉴条目写成 `build: function () {...}` 而不是静态字符串，正是这个原因）。
 
