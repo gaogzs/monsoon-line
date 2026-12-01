@@ -352,5 +352,6 @@ node tools/render/shot-unitview.js   # 无头 Chrome 截详情页的布局（需
 - `notesHtml(groups, id)`（`js/ui/unitview.js`）按顺序试每个组：`T.has(key)` 为真就返回 `<details class="uv-notes"><summary>设计手记</summary>…</details>`，否则返回空串，所以**可以逐单位慢慢补，没有技术债**。机型和舰船 / 平台页接在参数表之后（`html()`），武器页接在 `weaponParams` 之后（`weaponHtml()`）。
 - 原生 `<details>`，默认折叠，不需要 `mount()` 绑事件；`bindCodexUnits` 的委托只认 `data-unit` / `data-unit-back`，点 `<summary>` 不会误触发。每次 `buildCodex()` 重画页面，开合状态随之复位。
 - 样式 `.uv-notes`（`css/style.css`，紧跟 `.uv-neutral`）。标题文字是 `T('ui.unitview.UnitView.notes.title')`。
-- 目前只有两条示例：`aircraft.albatross.devnote`（顺带解释了"挂点是标准化挂架接口，一个点挂多联装挂架 / 弹链模块，总弹数 = 挂点数 × `perPoint`"）、`ships.atoll.devnote`。
+- **全部 101 个有详情页的单位都有手记**：机型 24、舰船 18、平台 6、武器 53。其中 `aircraft.albatross.devnote` 顺带解释了"挂点是标准化挂架接口，一个点挂多联装挂架 / 弹链模块，总弹数 = 挂点数 × `perPoint`"。
+- **写作约定**：只写有依据的内容（数据文件、`desc`、SETTING.md、DESIGN.md、`CHANGELOG.md` 里真实记载的取舍；引用版本号时必须是 CHANGELOG 里存在的那一版），没有记载的写"设计意图和取舍"，不编造开发历史、不写"最早的想法是……后来删掉了"、不断言设计者的主观意图；数值一律以数据文件为准。
 - `tools/test/check-locales.js` 看不穿 `T(groups[i] + '.' + id + '.devnote')` 这种拼接，会对这两个键报"没有脚本引用"的**警告**（不是错误），属预期。
