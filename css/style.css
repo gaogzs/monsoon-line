@@ -293,8 +293,8 @@ canvas#cv{ position:fixed; inset:0; width:100%; height:100%; display:block; z-in
 .msn-block li{ font-size:13.5px; line-height:1.95; padding-left:18px; position:relative; color:#8fa3b2; }
 .msn-block li::before{ content:"▸"; position:absolute; left:0; color:var(--green); }
 .msn-block li.th::before{ content:"⚠"; color:var(--red); }
-#mapCv, #worldCv{ width:100%; height:auto; border:1px solid var(--line); background:#060b10; display:block; }
-#worldCv{ margin-top:10px; }
+#mapCv, #worldCv, #regionCv{ width:100%; height:auto; border:1px solid var(--line); background:#060b10; display:block; }
+#worldCv, #regionCv{ margin-top:10px; }
 .intel{ font-family:var(--mono); font-size:11.5px; line-height:2.1; color:var(--txt-d); margin-top:14px; }
 .intel b{ color:var(--cy); }
 

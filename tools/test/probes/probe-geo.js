@@ -89,6 +89,7 @@ const cases = [
   ['全图（简报页尺寸）', 360, 208, { markers: [{ lat: 12, lon: 134 }] }, 1],
   ['全图（资料库尺寸）', 760, 440, { markers: [{ lat: 12, lon: 134, label: 'x' }] }, 1],
   ['放大到分水', 360, 360, { focus: { lat: 12, lon: 134, span: 16 }, markers: MISSIONS.map(m => ({ lat: m.geo.lat, lon: m.geo.lon })) }, MISSIONS.length],
+  ['简报页地区放大图（固定框住分水一带）', 360, 240, { focus: { lat: 12.1, lon: 134, span: 8 }, markers: [{ lat: 12.067, lon: 134.183 }] }, 1],
   ['无气候层', 360, 208, { climate: false }, 0],
 ];
 for (const [name, w, h, opts, crosses] of cases) {

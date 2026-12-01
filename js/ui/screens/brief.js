@@ -132,6 +132,7 @@
     document.getElementById('bIntel').innerHTML = m.intel;
     drawMap(m);
     drawWorld(m);
+    drawRegion(m);
   }
 
   /* 缩略世界图：另开一个 canvas（#worldCv），不碰上面战术图的 drawMap；十字 = 任务发生位置（mission.geo） */
@@ -139,6 +140,15 @@
     var cv = document.getElementById('worldCv');
     if (!cv || typeof WorldMap === 'undefined') return;
     WorldMap.draw(cv, { markers: m.geo ? [{ lat: m.geo.lat, lon: m.geo.lon }] : [] });
+  }
+
+  /* 地区放大图（#regionCv，世界图下面）：固定框住分水群岛一带，横向 8°（约 880 km），
+     13 个关卡的 geo 都落在画面里；十字 = 本关位置，随关卡在群岛周围移动。 */
+  var REGION = { lat: 12.1, lon: 134, span: 8 };
+  function drawRegion(m) {
+    var cv = document.getElementById('regionCv');
+    if (!cv || typeof WorldMap === 'undefined') return;
+    WorldMap.draw(cv, { focus: REGION, markers: m.geo ? [{ lat: m.geo.lat, lon: m.geo.lon }] : [] });
   }
 
   function drawMap(m) {
