@@ -217,6 +217,10 @@
     if ($.failing) return;
     $.closeMap();
     var w = $.world, wr = winReason(), lines = [], i;
+    /* 友军欢呼：关卡脚本写 w.winCheers = [{ who, cls, tx, gap }]（不必改共用的 voices.js）；VOICES.<关>.win 仍然兼容 */
+    if (w.winCheers) for (i = 0; i < w.winCheers.length; i++) {
+      lines.push({ who: w.winCheers[i].who, cls: w.winCheers[i].cls || 'ally', tx: w.winCheers[i].tx, gap: w.winCheers[i].gap === undefined ? 1.0 : w.winCheers[i].gap, nogarble: true });
+    }
     var v = VOICES[$.mission.id];
     if (v && v.win) for (i = 0; i < v.win.length; i++) {
       lines.push({ who: v.win[i].who, cls: v.win[i].cls, tx: v.win[i].tx, gap: v.win[i].gap, nogarble: true });

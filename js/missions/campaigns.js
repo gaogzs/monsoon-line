@@ -29,11 +29,10 @@ Registry.campaign({
   en: 'WATERSHED',
   sub: 'OPERATION WATERSHED',
   loc: T('campaigns.cmp2.loc'),
-  period: '2078.03.14 – 2078.04.25',
+  period: '2078.03.14 – 2078.04.30',
   desc: T('campaigns.cmp2.desc'),
-  /* 数组下标 11（补给线 m9，04.16）排在 m8 之后，12（舷对舷 m11，04.22）排在指挥所 m12 之前 —— 按日期。
-     id 和 OPERATION 编号按游玩顺序排，数组下标只是追加的先后 */
-  missions: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'm11', 'm12']
+  /* 十五关，按游玩顺序（v3.9 重写；id 全是新的，旧存档里的 m1–m12 会被 loadSave 丢弃） */
+  missions: ['m01', 'm02', 'm03', 'm04', 'm05', 'm06', 'm07', 'm08', 'm09', 'm10', 'm11', 'm12', 'm13', 'm14', 'm15']
 });
 
 /* 第二场战役：没有名字的那片空域。

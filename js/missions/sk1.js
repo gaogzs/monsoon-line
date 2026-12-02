@@ -1,5 +1,5 @@
 Registry.mission({
-  order: 110,
+  order: 1000,
   id: 'sk1',
   no: 'SKIRMISH',
   name: T('missions.sk1.name'),
