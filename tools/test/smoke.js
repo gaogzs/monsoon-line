@@ -4114,6 +4114,59 @@ if (Ent && M3 && me && world) {
     else ok('关卡时限：声明 timeLimit 的关卡到点判负，未声明的关卡不受影响');
   }
 
+  /* ---- 成功收尾（批次 8）：win() 达成后不立刻结算，先停留（友军欢呼、指挥官解释战况）再进结算页 ----
+
+     复用失败用的 $.failing（加 win:true）：停留期间输入冻结、玩家无敌、战绩快照；
+     到点或点"继续"才 finish(true)。盯的是：进了停留而不是直接结算、停留时长在 8–30 s、
+     玩家打不死、停留里发生的事不改结算数字、结算页标题对、"继续"能跳过。 */
+  {
+    const G16 = sandbox.Game, Ent16 = sandbox.Ent;
+    const bad = [];
+    const m0 = sandbox.MISSIONS[0], origWin = m0.win;
+    try {
+      // ① 走完整条停留
+      G16.startMission(0);
+      m0.win = () => true;
+      for (let f = 0; f < 4; f++) pump(1);
+      const fl = G16.__failing(), w16 = G16.__world(), p16 = G16.__player();
+      if (!fl) bad.push('win() 达成后应当进入成功收尾停留（$.failing），实际没有');
+      else {
+        if (!fl.win) bad.push('成功收尾的 $.failing 应带 win:true');
+        if (!(fl.hold >= 8 && fl.hold <= 30)) bad.push('成功收尾停留时长应在 8–30 s，实际 ' + fl.hold);
+        if (!fl.snap) bad.push('成功收尾应在开始时冻结战绩快照');
+        if (activeScreen() === 'scr-debrief') bad.push('成功收尾期间不该已经进了结算页');
+        if (!p16.invulnerable) bad.push('成功收尾期间玩家应当无敌');
+        else {
+          Ent16.damage(p16, 1e6, w16, null, {});
+          if (!p16.alive) bad.push('成功收尾期间对玩家的伤害应当被忽略');
+        }
+        if (!/任务完成/.test(byId.get('failTitle').textContent)) bad.push('成功收尾叠层标题应是"任务完成"，实际：' + byId.get('failTitle').textContent);
+        const snapKilled = fl.snap.killed;
+        w16.killed += 77;                       // 停留期间"又多打了 77 架"：不该进结算
+        for (let f = 0; f < 63 * 40 && activeScreen() !== 'scr-debrief'; f++) pump(1);
+        if (activeScreen() !== 'scr-debrief') bad.push('成功收尾停留超过 40 s 仍未进结算页');
+        else {
+          if (byId.get('dTitle').textContent !== 'MISSION COMPLETE') bad.push('成功结算页标题应是 MISSION COMPLETE，实际 ' + byId.get('dTitle').textContent);
+          const html = byId.get('dTable').innerHTML;
+          if (html.indexOf('<td>' + (snapKilled + 77) + '</td>') >= 0) bad.push('停留期间发生的击杀不该进结算（应读快照）');
+          if (G16.__failing()) bad.push('进结算页之后 $.failing 应已清空');
+        }
+      }
+      // ② 点"继续"立刻跳过
+      G16.startMission(0);
+      m0.win = () => true;
+      for (let f = 0; f < 4; f++) pump(1);
+      if (!G16.__failing()) bad.push('第二次：win() 达成后应当进入成功收尾停留');
+      else {
+        byId.get('btnFailEnd').onclick();
+        if (activeScreen() !== 'scr-debrief') bad.push('点"继续"应当立即进结算页，当前 ' + activeScreen());
+      }
+    } finally { m0.win = origWin; }
+
+    if (bad.length) bad.forEach(fail);
+    else ok('成功收尾：win() 后先停留（8–30 s、玩家无敌、战绩快照），到点或点"继续"才进结算页');
+  }
+
   /* ---- 失败原因 / 停留画面 / 失败无线电（2.1） ----
 
      死因（Ent.kill 写 player.deathCause）、关卡失败原因（Mission.fail 写 w.fail）、

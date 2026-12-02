@@ -3,6 +3,7 @@
   var $ = Game.$;
   $.combatEvents = combatEvents; $.killCredit = killCredit; $.finish = finish;
   $.failReason = failReason; $.beginFail = beginFail; $.endFail = endFail;
+  $.winReason = winReason; $.beginWin = beginWin;
 
   /* 消化 world.events：HIT / INTERCEPTED 提示，我方舰船替玩家拦下导弹的无线电 */
   function combatEvents(killedNow) {
@@ -156,9 +157,13 @@
     var hold = Math.max($.FAIL_HOLD_S, total + 1);
 
     $.failing = { t0: w.time, hold: hold, fail: fr };
+    document.getElementById('failTitle').textContent = T('html.failing.title');
+    document.getElementById('btnFailEnd').textContent = T('html.failing.btnEnd');
     document.getElementById('failReason').textContent = fr.reason;
     document.getElementById('failSub').textContent = fr.sub;
-    document.getElementById('failing').classList.add('on');
+    var fe = document.getElementById('failing');
+    fe.classList.remove('win');
+    fe.classList.add('on');
     $.releasePointer();
     SFX.gun(false);
     SFX.warning(false);
@@ -167,9 +172,78 @@
 
   function endFail() {
     if (!$.failing) return;
+    var win = !!$.failing.win;               // 成功收尾也走这条：停留到点（或玩家按 Esc / H 跳过）→ 结算
     document.getElementById('failing').classList.remove('on');
-    finish(false);
+    finish(win);
     $.failing = null;
+  }
+
+  /* ============================================================
+     成功收尾（批次 8）：win() 达成后不立刻结算，像失败那样先停一会儿 ——
+     友军欢呼（VOICES.<关>.win）、指挥官解释当前情况（win.<key>.radio，Mission.win 写的 w.win），
+     再进结算页。复用 $.failing（加 win:true）：输入冻结、自动平飞、镜头、台词队列的守卫全部沿用。
+       · 玩家无敌（player.invulnerable），战绩在这一刻快照 —— 停留期间残敌被打掉、友军再损失都不改结果；
+       · 越界 / 时限 / lose 不再判（update.js 的胜负链在 $.failing 时直接略过）；
+       · 关卡可选的 outro(w) 在这一刻调用一次：让残余敌机撤退（egress 路线）之类。
+     ============================================================ */
+  var WIN_HOLD_MIN = 8, WIN_HOLD_MAX = 30;
+
+  function winReason() {
+    var w = $.world, key = w.win ? w.win.key : null;
+    if (!key || !T.has('win.' + key + '.reason')) key = 'default';
+    var par = (w.win && w.win.params) || {};
+    return {
+      key: key,
+      reason: T('win.' + key + '.reason', par),
+      sub: T.has('win.' + key + '.sub') ? T('win.' + key + '.sub', par) : '',
+      who: T.has('win.' + key + '.who') ? T('win.' + key + '.who') : CALLSIGN.awacs,
+      lines: T.has('win.' + key + '.radio') ? T.all('win.' + key + '.radio', par) : []
+    };
+  }
+
+  /* 结算用的战绩快照：beginWin 那一刻冻结（finish 读它，不读现场） */
+  function snapshotStats() {
+    var w = $.world;
+    return {
+      time: w.time, killed: w.killed, wingKilled: w.wingKilled || 0, shipKilled: w.shipKilled || 0,
+      groundKilled: w.groundKilled || 0, gunRounds: w.gunRounds, gunHits: w.gunHits,
+      friendlyLoss: w.friendlyLoss || 0, rearmCount: w.rearmCount || 0,
+      alive: $.player.alive, hull: $.player.alive ? $.player.hp / $.player.maxHp : 0,
+      loss: friendlyLosses()
+    };
+  }
+
+  function beginWin() {
+    if ($.failing) return;
+    $.closeMap();
+    var w = $.world, wr = winReason(), lines = [], i;
+    var v = VOICES[$.mission.id];
+    if (v && v.win) for (i = 0; i < v.win.length; i++) {
+      lines.push({ who: v.win[i].who, cls: v.win[i].cls, tx: v.win[i].tx, gap: v.win[i].gap, nogarble: true });
+    }
+    for (i = 0; i < wr.lines.length; i++) {
+      lines.push({ who: wr.who, cls: 'cmd', tx: wr.lines[i], gap: i === wr.lines.length - 1 ? 0.6 : 1.1, nogarble: true });
+    }
+    var back = Radio.backlog();             // 队里原有的台词先播完
+    for (i = 0; i < lines.length; i++) Radio.raw(lines[i]);
+    var hold = Math.min(WIN_HOLD_MAX, Math.max(WIN_HOLD_MIN, back + Radio.estimate(lines) + 2));
+
+    $.player.invulnerable = true;
+    w.objective = T('win.objective');
+    w.objectiveSub = '';
+    if ($.mission.outro) $.mission.outro(w);
+
+    $.failing = { t0: w.time, hold: hold, fail: null, win: true, snap: snapshotStats(), winInfo: wr };
+    $.banner = { t: hold, dur: hold, title: 'MISSION COMPLETE', sub: $.mission.name + '   //   ' + $.mission.en, col: HUD.GREEN };
+    document.getElementById('failTitle').textContent = T('html.failing.titleWin');
+    document.getElementById('btnFailEnd').textContent = T('html.failing.btnEndWin');
+    document.getElementById('failReason').textContent = wr.reason;
+    document.getElementById('failSub').textContent = wr.sub;
+    document.getElementById('failing').classList.add('on', 'win');
+    $.releasePointer();
+    SFX.gun(false);
+    SFX.warning(false);
+    SFX.fanfare();
   }
 
   /* ============================================================
@@ -177,21 +251,23 @@
      ============================================================ */
   function finish(win) {
     if (win) { $.cleared[MISSIONS[$.missionIdx].id] = true; $.saveGame(); }
+    /* 成功收尾过的任务读 beginWin 时冻结的快照；其余（失败、测试直接调 finish）读现场 */
+    var S = (win && $.failing && $.failing.snap) || snapshotStats();
     SFX.silence();
     $.state = 'debrief';
-    SFX[win ? 'fanfare' : 'fail']();
+    if (!(win && $.failing && $.failing.win)) SFX[win ? 'fanfare' : 'fail']();     // 成功收尾已经响过了
 
     /* 机炮精度 = 机炮命中发数 / 机炮射出发数。以前分母是 shotsFired
        （导弹 / 特种武器的发射次数），分子却是子弹命中数 —— 一场只打
        两枚导弹、机炮命中三十发的任务会算出 1500%，还连带把综合评定撑大。 */
-    var acc = $.world.gunRounds > 0 ? Math.min(1, $.world.gunHits / $.world.gunRounds) : 0;
-    var hull = $.player.alive ? $.player.hp / $.player.maxHp : 0;
-    var penalty = ($.world.friendlyLoss || 0);
+    var acc = S.gunRounds > 0 ? Math.min(1, S.gunHits / S.gunRounds) : 0;
+    var hull = S.hull;
+    var penalty = S.friendlyLoss;
     /* 地面/海面目标单独计分，权重低于一架飞机（1000）—— 否则"打设施"
        会变成比空战更划算的刷分方式，而这类目标既不会还手也不会跑。 */
-    var gk = $.world.groundKilled || 0;
-    var loss = friendlyLosses();
-    var score = $.world.killed * 1000 + gk * 400 + Math.round(acc * 3000)
+    var gk = S.groundKilled;
+    var loss = S.loss;
+    var score = S.killed * 1000 + gk * 400 + Math.round(acc * 3000)
       + Math.round(hull * 2000) + (win ? 4000 : 0) - penalty * 2500 - loss.penalty;
 
     var rank = 'D';
@@ -213,22 +289,22 @@
     document.getElementById('dCallsign').textContent = CALLSIGN.player;
 
     var rows = [
-      [T('engine.game.finish.finish.rows.i0.i0.s1'), $.world.killed],
+      [T('engine.game.finish.finish.rows.i0.i0.s1'), S.killed],
       /* 友军战果：只展示，不进上面的 score。 */
-      [T('engine.game.finish.finish.rows.i1.i0.s1'), ($.world.wingKilled || 0) + ($.world.shipKilled || 0)],
+      [T('engine.game.finish.finish.rows.i1.i0.s1'), S.wingKilled + S.shipKilled],
       [T('engine.game.finish.finish.rows.i2.i0.s1'), gk],
-      [T('engine.game.finish.finish.rows.i3.i0.s1'), $.world.gunRounds + ' / ' + $.world.gunHits],
+      [T('engine.game.finish.finish.rows.i3.i0.s1'), S.gunRounds + ' / ' + S.gunHits],
       /* 只算机炮：gunHits / gunRounds 都只数子弹，导弹和无制导弹不记。
          所以这一栏写"命中率"会让一场反舰任务的读数看起来很差 ——
          叫"机炮精度"说的才是它真正测的东西。 */
       [T('engine.game.finish.finish.rows.i4.i0.s1'), (acc * 100).toFixed(0) + '%'],
-      [T('engine.game.finish.finish.rows.i5.i0.s1'), $.player.alive ? (hull * 100).toFixed(0) + '%' : '—'],
+      [T('engine.game.finish.finish.rows.i5.i0.s1'), S.alive ? (hull * 100).toFixed(0) + '%' : '—'],
       [T('engine.game.finish.finish.rows.i6.i0.s1'), penalty],
       [T('engine.game.finish.finish.rows.i7.i0.s1'), loss.txt],
       [T('engine.game.finish.finish.rows.i8.i0.s1'), $.world.timeLimit > 0
-        ? fmtTime($.world.time) + ' / ' + fmtTime($.world.timeLimit)
-        : fmtTime($.world.time)],
-      [T('engine.game.finish.finish.rows.rearm'), $.world.rearmCount || 0],
+        ? fmtTime(S.time) + ' / ' + fmtTime($.world.timeLimit)
+        : fmtTime(S.time)],
+      [T('engine.game.finish.finish.rows.rearm'), S.rearmCount],
       [T('engine.game.finish.finish.rows.i9.i0.s1'), score]
     ];
     var html = '';
@@ -238,22 +314,10 @@
     }
     document.getElementById('dTable').innerHTML = html;
 
-    var quotes = {
-      m1: T('engine.game.finish.finish.quotes.m1'),
-      m2: T('engine.game.finish.finish.quotes.m2'),
-      m3: T('engine.game.finish.finish.quotes.m3'),
-      m4: T('engine.game.finish.finish.quotes.m4'),
-      m5: T('engine.game.finish.finish.quotes.m5'),
-      m6: T('engine.game.finish.finish.quotes.m6'),
-      m7: T('engine.game.finish.finish.quotes.m7'),
-      m8: T('engine.game.finish.finish.quotes.m8'),
-      m9: T('engine.game.finish.finish.quotes.m9'),
-      m10: T('engine.game.finish.finish.quotes.m10'),
-      m11: T('engine.game.finish.finish.quotes.m11'),
-      m12: T('engine.game.finish.finish.quotes.m12')
-    };
-    document.getElementById('dQuote').textContent = win ? quotes[$.mission.id] || '' :
-      T('engine.game.finish.finish.textContent.s1');
+    /* 结算引言：missions.<关>.quote（新关卡写在自己的文本里）；旧的 engine.game.finish.finish.quotes.<关> 兜底 */
+    var qk = 'missions.' + $.mission.id + '.quote', qo = 'engine.game.finish.finish.quotes.' + $.mission.id;
+    var quote = T.has(qk) ? T(qk) : (T.has(qo) ? T(qo) : '');
+    document.getElementById('dQuote').textContent = win ? quote : T('engine.game.finish.finish.textContent.s1');
 
     var nb = document.getElementById('btnNext');
     /* "下一任务"只在本战役内有意义 —— 打完最后一场就该回战役选择，

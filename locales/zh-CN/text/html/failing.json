@@ -2,7 +2,9 @@
   "html": {
     "failing": {
       "title": "任务失败 / MISSION FAILED",
-      "btnEnd": "结束"
+      "btnEnd": "结束",
+      "titleWin": "任务完成 / MISSION COMPLETE",
+      "btnEndWin": "继续"
     }
   }
 }

@@ -116,7 +116,7 @@
 
     /* 关卡时限。超时由 loss 分支统一判负（见下面 mission.lose 那一段）——
        任务脚本不需要自己写倒计时，只要在 mission 上声明 timeLimit。 */
-    if ($.world.timeLimit > 0 && $.world.timeLeft > 0) {
+    if ($.world.timeLimit > 0 && $.world.timeLeft > 0 && !($.failing && $.failing.win)) {      // 成功收尾期间不再计时
       $.world.timeLeft -= dt;
       if ($.world.timeLeft <= 0) $.world.timeLeft = 0;
       if ($.world.timeLeft === 0 && !$.world.flags.timeUp) {
@@ -273,7 +273,7 @@
     } else if ($.mission.lose($.world)) {
       $.beginFail();
     } else if ($.mission.win($.world)) {
-      $.finish(true); return;
+      $.beginWin();          // 不直接结算：先停一会儿，友军欢呼、指挥官解释战况（finish.js beginWin）
     }
     if ($.state !== 'playing') return;      // endFail 已经进了结算页
 

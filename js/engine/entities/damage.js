@@ -11,6 +11,7 @@
      缺省记 { type: 'unknown' }，不报错。 */
   function damage(ent, amt, world, source, info) {
     if (!ent.alive) return false;
+    if (ent.invulnerable) return false;    // 成功收尾停留期间（finish.js beginWin）：不再受伤
     // 附加装甲吊舱（JDA-3 护盾）的全向减伤。只有玩家会带，上限 60%。
     if (ent.armor) amt *= (1 - M3.clamp(ent.armor, 0, 0.6));
     ent.hp -= amt;

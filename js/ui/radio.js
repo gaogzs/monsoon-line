@@ -73,6 +73,19 @@ var Radio = (function () {
   }
   function priOf(L) { return PRI[L.pri] === undefined ? 'story' : L.pri; }
 
+  /* 一组台词按 story 规则依次播完要多久（每行之间隔 gapAfter）。成功收尾 / 失败停留用它定停留时长。 */
+  function estimate(lines) {
+    var t = 0;
+    for (var i = 0; i < lines.length; i++) t += gapAfter(lines[i]);
+    return t;
+  }
+  /* 队里已经排着的台词还要多久才轮到新入队的 —— 先量它，再入队新台词 */
+  function backlog() {
+    var t = timer > 0 ? timer : 0;
+    for (var i = 0; i < queue.length; i++) t += gapAfter(queue[i].L);
+    return t;
+  }
+
   function note(L, dropped) {
     logRing.push({ t: clock, who: L.who || '', tx: L.tx || '', cls: L.cls || 'ally', pri: priOf(L), dropped: !!dropped });
     if (logRing.length > LOG_MAX) logRing.shift();
@@ -162,6 +175,6 @@ var Radio = (function () {
 
   return {
     play: play, raw: raw, update: update, clear: clear, setDistortion: setDistortion, garble: garble,
-    log: log, gapAfter: gapAfter, lifeOf: lifeOf, STORY_MAX_WAIT: STORY_MAX_WAIT, TTL: TTL
+    log: log, gapAfter: gapAfter, lifeOf: lifeOf, estimate: estimate, backlog: backlog, STORY_MAX_WAIT: STORY_MAX_WAIT, TTL: TTL
   };
 })();

@@ -184,6 +184,14 @@ var Mission = {
   fail: function (w, key, params) {
     w.fail = { key: key, params: params || {} };
     return true;
+  },
+  /* 成功原因 = 成功收尾里"指挥官解释战况"的内容：在 win() 返回 true 之前调用，写 w.win = { key, params }。
+     文本在 locales/zh-CN/text/win.json：win.<key>.reason / .sub / .who / .radio（数组，依次播）；
+     没调它、或键不存在，就用 win.default。友军的欢呼写在 VOICES.<关>.win，先于指挥官的话播。
+     用法：if (全部清场) return Mission.win(w, 'm03.clear'); */
+  win: function (w, key, params) {
+    w.win = { key: key, params: params || {} };
+    return true;
   }
 };
 

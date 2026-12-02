@@ -109,13 +109,14 @@
     Renderer.end();
 
     // HUD
-    HUD.dim = $.failing ? Math.min(1, ($.world.time - $.failing.t0) / 0.8) : 0;    // 失败提示：HUD 压暗
+    HUD.dim = $.failing ? Math.min($.failing.win ? 0.35 : 1, ($.world.time - $.failing.t0) / 0.8) : 0;    // 失败提示：HUD 压暗；成功收尾只压一点
     HUD.draw($.world, $.player, 0, $.S);
 
     // 横幅与提示
     var ctx = Renderer.ctx;
     if ($.banner.t > 0) {
-      var al = $.banner.t > 3.0 ? (3.4 - $.banner.t) / 0.4 : Math.min(1, $.banner.t / 1.0);
+      var bd = $.banner.dur || 3.4;       // 横幅总时长（开场 3.4 s；成功收尾 = 停留时长）
+      var al = $.banner.t > bd - 0.4 ? (bd - $.banner.t) / 0.4 : Math.min(1, $.banner.t / 1.0);
       HUD.banner(ctx, Renderer.W, Renderer.H, $.banner.title, $.banner.sub, al, $.banner.col);
     }
     for (i = 0; i < $.hits.length; i++) {
