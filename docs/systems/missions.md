@@ -686,3 +686,21 @@ spawn()
 - **`mission.ambient`**（批次 5f）：`[{ type: 'distress' | 'reinforce' | 'straggler' | 'distant', p, cooldown, max, team, n, ac, rank, side }]`，战场环境事件，缺省没有；见 [ai.md](ai.md) 与 `js/engine/ambient.js`。
 - **`spawnEnemy` 新选项**：`temperament`（aggressive / cautious / sniper / loyal / steady；缺省由 `spawnEnemy` 随机保底抽一个，`steady` = 中性、关掉随机；前三种有无线电性格台词；规则见 ai.md「性格」）、`ward`（被护卫者，护航）、`fm`（`{ mode, lead, idx }` 巡航队形）、`jam`（v3.6.2，`{ wid?, skill?, trigK?, dur?, fadeTo?, rekey?, msg? }`，自由飞行的干扰机：要同时写 `ward` 与 `special` 吊舱，`behavior` 缺省 `recon`；目前没有关卡使用）。
 - **`spawnAlly(w, o)`**（`_lib.js`）：`o` 同 `spawnEnemy`，team 固定 0、`role: 'ally'`，可写 `leader`；目前没有关卡使用。
+
+## 批次 8：关卡流程辅助（`js/missions/_lib.js`）
+
+长关（10–15 分钟、三四个阶段、两三波援军）的 `tick()` 仍是手写的，这里只提供几件小工具，**不是调度器**。实测与断言见 `tools/test/probes/probe-flow.js`。
+
+| 名称 | 作用 |
+|---|---|
+| `compassDir(w, from)` | 罗盘方向（`'N'`…`'NW'` 或真方位角）→ 世界方向向量；按本关 `axis` 换算（`E = x·cosθ + z·sinθ`，`N = −x·sinθ + z·cosθ`） |
+| `spawnWave(w, { from, n \| units, out, along, spacing, alt, speed, team, squad \| callsigns, … })` | **援军从战区边界外朝内飞入**：在边界外 `out`（缺省 5 km）处按 `from` 方向刷一排，朝内；其余参数原样传给 `spawnEnemy`（`team: 0` 走 `spawnAlly`）。实测：普通追击 AI 在边界外 5 km 刷出，约 17.6 s 进入边界并留在里面。路线型单位给 `units[i].route`，自己带航线 |
+| `Wave.plan(w, [{ key, when, spec, onRelease }])` / `Wave.tick(w)` | 波次计划：条件到了才放、每波只放一次 |
+| `Wave.pending / alive / cleared(w)` | `cleared` = 所有波次都已放出且全部倒下。**`win()` 要用它**，否则"一波打光、下一波还没放"的空档会被误判通关 |
+| `Phase.set / is / since / once` | `w.phase` / `w.phaseT` 两个字段 + 一次性触发（`w.flags[key]`） |
+| `spawnAlliedSquad(w, { word, x, y, z, … })` | 友军小队：长机 `WORD-1`（机型取自 `FRIEND_SQUADS[word]`，固定）+ 两架折翼 KA-7 `WORD-2 / WORD-3` |
+| `Mission.win(w, key, params)` | 成功原因（成功收尾里"指挥官解释战况"）：写 `w.win`，文本在 `locales/zh-CN/text/win.json`（`win.<key>.reason / sub / who / radio[]`），缺省用 `win.default`；友军欢呼写在 `VOICES.<关>.win`，先于指挥官的话播 |
+| `Mission.radarTick(w, { emitters })` | **低空突防让雷达瞎掉**（关卡脚本辅助，不是引擎机制）：每帧调一次；按活着的雷达体与玩家的距离、离海面高度算 `w.detected` 与 `t.lit`。探测距离 = `range × k`，`k` 在 ≤ 100 m 取 0.2，到 ≥ 1500 m 取 1，之间按平方根过渡。引擎里读 `w.detected` 的地方（`combat.js` / `turret.js` / HUD）不用动 |
+| `mission.outro(w)`（可选） | 成功收尾开始时调用一次：让残余敌机撤退（`egress` 路线）之类 |
+
+**成功收尾**（`js/engine/game/finish.js` 的 `beginWin`）：`win()` 达成后不立刻结算，复用失败用的 `$.failing`（加 `win:true`）停留 8–30 s（按台词真实播放时间估算）：输入冻结、玩家无敌、战绩快照，友军欢呼、指挥官解释当前情况，再进结算页；点"继续"或 Esc / H 可跳过。结算引言读 `missions.<关>.quote`。

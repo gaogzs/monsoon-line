@@ -47,6 +47,7 @@
 | `TARGETS` | 对象 | 8 键（按模型名） | `Ent`（`isHard` / `gunResistK` / 目标标签） |
 | `CALLSIGN` | 对象 | 6 键 | `Game`、`js/missions/` |
 | `CS_DOWNSTREAM` | 数组 | 77 条 `{cn,en}`（`callsigns/air.js`） | `js/missions/` |
+| `FRIEND_SQUADS` | 对象，7 个友军呼号词 → `{ side, model, special, ceil }`（`callsigns/upstream-air.js`，批次 8）。**每个呼号永远是同一个机型**，`spawnAlliedSquad` 只收呼号词、机型从这里取；只用六个旧的玩家机型（塘鹅 / 燕鸥 / 海马不作友军） | `js/missions/` |
 | `downstreamCallsign(i)` / `squadCallsign(sq, n)` | 函数（`callsigns/air.js`） | — | `js/missions/`（`CS_RESERVED` 是不再发给小队的保留词；舰船的海军呼号池在 `callsigns/naval.js`） |
 | `missileRange(w)` | 函数（`rules.js`） | — | 目前只剩兼容 / 探针使用（见 [weapons.md](weapons.md)） |
 | `RANKS` / `rankFromSkill(skill)` | 常量 / 函数（`rules.js`，批次 5a） | — | AI 位格 `rookie .35 / pawn .55 / elite .72 / ace .90`（枚举，非标签）与按 skill 就近映射；`spawnEnemy`、`AI.attach` 读 |
@@ -156,7 +157,7 @@ defaultLoadout: { A: 'srm', B: 'v11', C: 'qsr', D: 'oep' }
 - `pts` 是机体系俯视坐标，**同时是俯视识别图的引线锚点**（单一数据源，别再建一份）
 - `pts.length` 必须是**偶数**（成对挂载），`preflight` 会查
 - `playerOnly: true`（可选）：这一组只给玩家（机库）用，`Ent.mountPlan` / `buildNpcMounts` 对 NPC 一律跳过，所以 NPC 的槽数、弹药池、重量不受它影响。2.4 给每架战斗机多加的一对挂点就是这样标的；下游四型的新组在 3.1.15 起去掉了这个标记（敌机开始使用）
-- `npcLoadouts`（可选，目前 schist / basalt / sandstone / tideline 有；批次 6 起 `obsidian` 有 `support` 预设：三个机腹弹舱 + 翼下两组都是 `tephra`、翼尖自卫 `dl4`，关卡要 `loadout: 'support'` 并写 `special: null`，否则退回 `dl6`）：敌机挂载预设，`{ 预设名: { 组id: 武器id } }`，可以留空组、可以同弹多组；关卡 `spawnEnemy` 的 `loadout` 写预设名即可，查不到 / 组 id 写错会抛错
+- `npcLoadouts`（可选，目前 schist / basalt / sandstone / tideline 有；**批次 8 起 `basalt` 多一个 `lance` 预设（A 对挂 `tephra` 火山灰 4 发、D 对 `dl4`、B 对 `vbn`；火山灰原先只有黑曜岩能带，关卡里只给少数精锐长机）**；批次 6 起 `obsidian` 有 `support` 预设：三个机腹弹舱 + 翼下两组都是 `tephra`、翼尖自卫 `dl4`，关卡要 `loadout: 'support'` 并写 `special: null`，否则退回 `dl6`）：敌机挂载预设，`{ 预设名: { 组id: 武器id } }`，可以留空组、可以同弹多组；关卡 `spawnEnemy` 的 `loadout` 写预设名即可，查不到 / 组 id 写错会抛错
 - `defaultLoadout` 的值是 `WEAPONS` 的键或 `null`；多数 NPC 机型写 `{}`（`folded_wing` 例外，见文末）
 - `hy`（可选）是**吊挂高度**（机体系 y，单位米）。不写就用
   `Ent.STORE_HY` 按 `kind` 给的默认值（tip −0.35 / light −1.15 /
