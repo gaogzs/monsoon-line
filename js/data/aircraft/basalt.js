@@ -36,9 +36,12 @@ Registry.aircraft({
      逐组写、可以留空组、可以同一种弹挂在几个组上。弹药与重量跟玩家同一套规则：
      池 = 挂点数 × 武器的 perPoint（DAR-4 每点 4 发），所以多挂一对就多一对的弹、多一对的重量：
        cap   DAR-4 一对 + BIN-9 一对
-       lead  领队 / 高空机：DAR-4 分挂到 A 与 D 两对重挂点（DAR-4 共 16 发） */
+       lead  领队 / 高空机：DAR-4 分挂到 A 与 D 两对重挂点（DAR-4 共 16 发）
+       lance 长矛（批次 8）：A 对挂 DAR-12 火山灰（4 发，14 km 先手）、D 对 DAR-4、B 对 BIN-9；
+             火山灰原先只有黑曜岩能带，这里让少数精锐长机也能挂 —— 关卡里只给个别几架 */
   npcLoadouts: {
     cap: { A: 'dl4', B: 'vbn' },
-    lead: { A: 'dl4', D: 'dl4', B: 'vbn' }
+    lead: { A: 'dl4', D: 'dl4', B: 'vbn' },
+    lance: { A: 'tephra', D: 'dl4', B: 'vbn' }
   },
 });

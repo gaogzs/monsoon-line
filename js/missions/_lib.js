@@ -621,3 +621,163 @@ var SK_FITS = {
    旗舰受损到 75 / 50 / 25% 时报告。
    ============================================================ */
 var M11_FLAG_MARKS = [0.75, 0.5, 0.25];
+
+/* ============================================================
+   关卡流程辅助（批次 8）：罗盘方向、边界外援军波次、阶段、友军小队、低空雷达
+
+   长关（10–15 分钟、三四个阶段、两三波援军）都是手写的 tick()：这里只提供几件小工具，
+   不是调度器。援军**从战区边界外朝内飞入**，不在战区里凭空出现。
+   ============================================================ */
+
+/* ---- 罗盘方向 → 世界方向 ----
+   世界 +z 的真方位 = mission.axis（见 _schema.js 的方位约定）：E = x·cosθ + z·sinθ；N = −x·sinθ + z·cosθ。
+   from 可以是真方位角（度，北 0 顺时针）或 'N' 'NE' 'E' 'SE' 'S' 'SW' 'W' 'NW'。 */
+var COMPASS = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
+function compassDir(w, from) {
+  var b = typeof from === 'number' ? from : COMPASS[from];
+  if (b === undefined) throw new Error('compassDir: bad direction ' + from);
+  var th = (w.axis || 0) * Math.PI / 180, br = b * Math.PI / 180, E = Math.sin(br), N = Math.cos(br);
+  return M3.norm(M3.V(E * Math.cos(th) - N * Math.sin(th), 0, E * Math.sin(th) + N * Math.cos(th)));
+}
+
+/* 沿 dir 走出方形战区边界 out 米处（再沿边界方向平移 along 米）的水平位置 */
+function edgePoint(w, dir, out, along) {
+  var ar = w.arenaDef, m = Math.max(Math.abs(dir.x), Math.abs(dir.z)) || 1, t = ar.half / m;
+  return { x: ar.cx + dir.x * (t + out) - dir.z * (along || 0), z: ar.cz + dir.z * (t + out) + dir.x * (along || 0) };
+}
+
+/* ---- 援军：边界外朝内刷出一组机 ----
+   spawnWave(w, { from, n | units, … })
+     from     来向（罗盘，见上）；必填
+     n        架数（都用同一份规格）；或 units: [ { ac, loadout, callsign, … }, … ] 每架各自覆盖
+     out      刷在边界外多远（缺省 5000 m）；along 沿边界方向平移（m）；spacing 横队间距（缺省 700 m）
+     alt      高度（缺省 5000 m）；speed 缺省 300；team 缺省 1（0 = 友军，走 spawnAlly）
+     squad    下游小队词下标：呼号取 squadCallsign(squad, 1..n)；或 callsigns: ['…', …]
+     其余（ac / loadout / special / rank / skill / behavior / jam / pods …）原样传给 spawnEnemy / spawnAlly
+   实测（tools/test/probes/probe-flow.js）：普通追击 AI 在边界外 5 km 朝内刷出，十几秒后自己飞进边界并留在里面。
+   路线型单位（轰炸机 / 干扰机）自己带航线，不走这里的追击：给 units[i].route 即可。返回 actors 数组。 */
+function spawnWave(w, o) {
+  var dir = compassDir(w, o.from), inward = M3.mul(dir, -1);
+  var base = edgePoint(w, dir, o.out !== undefined ? o.out : 5000, o.along || 0);
+  var tan = M3.V(-dir.z, 0, dir.x), units = o.units && o.units.length ? o.units : [], i, res = [];
+  if (!units.length) for (i = 0; i < (o.n || 1); i++) units.push({});
+  var common = Object.assign({}, o);
+  ['units', 'from', 'n', 'out', 'along', 'spacing', 'squad', 'callsigns', 'alt'].forEach(function (k) { delete common[k]; });
+  for (i = 0; i < units.length; i++) {
+    var u = Object.assign({}, common, units[i]), off = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.spacing || 700);
+    u.x = base.x + tan.x * off; u.z = base.z + tan.z * off;
+    u.y = u.y !== undefined ? u.y : (o.alt || 5000);
+    u.fwd = M3.clone(inward);
+    u.speed = u.speed || 300;
+    if (!u.callsign) {
+      if (o.callsigns && o.callsigns[i]) u.callsign = o.callsigns[i];
+      else if (o.squad !== undefined) u.callsign = squadCallsign(o.squad, i + 1);
+    }
+    var a = (u.team === 0 ? spawnAlly : spawnEnemy)(w, u);
+    if (a && u.route) a.route = u.route;
+    if (a) res.push(a);
+  }
+  return res;
+}
+
+/* ---- 波次计划 ----
+   Wave.plan(w, [ { key, when: function (w) → bool, spec: {…spawnWave 的参数…} | function (w) → spec, onRelease: function (w, units) }, … ])
+   Wave.tick(w)        每帧调一次：条件到了就放出（每波只放一次）
+   Wave.pending(w)     还没放出的波数；Wave.alive(w[, key])  已放出且还活着的架数
+   Wave.cleared(w)     所有波次都已放出、且全部倒下 —— win() 用它，避免"一波打光、下一波还没放"的空档被误判通关
+   条件以击杀数 / 阶段完成为主，时间只作兜底（when 里自己写 w.time 兜底）。 */
+var Wave = {
+  plan: function (w, list) {
+    w.wavePlan = list.map(function (e) { return { key: e.key, when: e.when, spec: e.spec, onRelease: e.onRelease || null, done: false }; });
+    w.waves = {};
+  },
+  tick: function (w) {
+    if (!w.wavePlan) return;
+    for (var i = 0; i < w.wavePlan.length; i++) {
+      var e = w.wavePlan[i];
+      if (e.done || !e.when(w)) continue;
+      e.done = true;
+      var spec = typeof e.spec === 'function' ? e.spec(w) : e.spec;
+      var units = spawnWave(w, Object.assign({ wave: e.key }, spec));
+      w.waves[e.key] = units;
+      if (e.onRelease) e.onRelease(w, units);
+    }
+  },
+  pending: function (w) {
+    var n = 0;
+    (w.wavePlan || []).forEach(function (e) { if (!e.done) n++; });
+    return n;
+  },
+  alive: function (w, key) {
+    var n = 0, k;
+    for (k in (w.waves || {})) {
+      if (key !== undefined && k !== key) continue;
+      w.waves[k].forEach(function (a) { if (a.alive) n++; });
+    }
+    return n;
+  },
+  cleared: function (w) { return Wave.pending(w) === 0 && Wave.alive(w) === 0; }
+};
+
+/* ---- 阶段：w.phase / w.phaseT 两个字段 + 一次性触发 ---- */
+var Phase = {
+  set: function (w, name) { w.phase = name; w.phaseT = w.time; },
+  is: function (w, name) { return w.phase === name; },
+  since: function (w) { return w.time - (w.phaseT || 0); },
+  /* 条件第一次成立时执行一次 fn（用 w.flags[key] 记）；返回是否这一帧触发了 */
+  once: function (w, key, cond, fn) {
+    if (w.flags[key] || !cond) return false;
+    w.flags[key] = true;
+    if (fn) fn();
+    return true;
+  }
+};
+
+/* ---- 友军小队（呼号 → 机型固定，见 data/callsigns/upstream-air.js）----
+   spawnAlliedSquad(w, { word, x, y, z, fwd, speed, drones (缺省 2), skill, rank, loadout, … })
+   长机呼号 WORD-1，折翼 KA-7 无人僚机 WORD-2 / WORD-3（跟着长机，不单独出现）。返回 { lead, drones }。 */
+function spawnAlliedSquad(w, o) {
+  var def = FRIEND_SQUADS[o.word];
+  if (!def) throw new Error('spawnAlliedSquad: unknown callsign word ' + o.word);
+  var spec = Object.assign({}, o, { ac: def.model, special: o.special !== undefined ? o.special : def.special, callsign: o.word + '-1' });
+  ['word', 'drones'].forEach(function (k) { delete spec[k]; });
+  var lead = spawnAlly(w, spec), drones = [], nd = o.drones === undefined ? 2 : o.drones;
+  for (var i = 0; i < nd; i++) {
+    var d = spawnDrone(w, lead, { type: 'folded_wing', dx: (i % 2 ? 1 : -1) * 260, dy: 20, dz: -240 - i * 40, callsign: o.word + '-' + (i + 2) });
+    if (d) drones.push(d);
+  }
+  return { lead: lead, drones: drones };
+}
+
+/* ---- 低空突防让雷达瞎掉（关卡脚本辅助，不是引擎机制）----
+   关卡在自己的 tick 里每帧调一次：Mission.radarTick(w, { emitters: [ { model:'radar', range: 90000 }, … ] })
+   emitters 每项按 model / tag / ac / ref 挑出敌方（team 1）雷达体，range = 满高度下的探测距离（m）；只算**活着**的。
+   探测距离 = range × k，k 随玩家离海面高度变：≤ lowAlt（缺省 100 m）取 lowK（缺省 0.2），
+   ≥ fullAlt（缺省 1500 m）取 1，之间按平方根过渡（粗略的雷达地平线）。
+   任一雷达体探测到玩家 → w.detected = true，并给它们置 t.lit（HUD 的"被照射"告警）。
+   引擎里读 w.detected 的地方（combat.js / turret.js / HUD）本来就在，不用动；dangerAltitude 与 5.2 km 目视判据照旧。
+   关卡也可以不调它、继续手写 w.detected。 */
+Mission.radarTick = function (w, cfg) {
+  var p = w.player;
+  if (!p || !p.alive) { w.detected = false; return false; }
+  var agl = Ent.agl(p), lowAlt = cfg.lowAlt !== undefined ? cfg.lowAlt : 100, lowK = cfg.lowK !== undefined ? cfg.lowK : 0.2,
+    fullAlt = cfg.fullAlt !== undefined ? cfg.fullAlt : 1500;
+  var k = agl <= lowAlt ? lowK : agl >= fullAlt ? 1 : lowK + (1 - lowK) * Math.sqrt((agl - lowAlt) / (fullAlt - lowAlt));
+  var seen = false, i, j, t, e, list;
+  for (i = 0; i < cfg.emitters.length; i++) {
+    e = cfg.emitters[i];
+    list = e.ac ? w.actors : w.targets;
+    for (j = 0; j < list.length; j++) {
+      t = list[j];
+      if (!t.alive || t.team !== 1) continue;
+      if (e.model && t.model !== e.model) continue;
+      if (e.tag && !(t.tags && t.tags[e.tag])) continue;
+      if (e.ac && t.type !== e.ac) continue;
+      if (e.ref && t.ref !== e.ref) continue;
+      t.lit = M3.dist(t.pos, p.pos) <= e.range * k;
+      if (t.lit) seen = true;
+    }
+  }
+  w.detected = seen;
+  return seen;
+};
