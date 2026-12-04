@@ -43,6 +43,8 @@ for (let mi = 0; mi < MISSIONS.length; mi++) {
         }
         for (const a of w.actors) if (a.team === 1) a.alive = false;
         for (const t of w.targets) if (t.team === 1) { t.alive = false; t.dead = true; }
+        // 关卡自带的探针辅助（把玩家传到航点、推进护送 / 测绘进度等，替玩家做探针做不到的事）
+        if (m.probeAssist) m.probeAssist(w, w.time);
         // 玩家无敌（每帧都被 stepAircraft 写回，所以这里也补一次）
         pl.hp = pl.maxHp;
         pl.alive = true;
