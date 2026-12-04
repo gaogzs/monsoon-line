@@ -39,6 +39,25 @@ function flatTexts(lang, outputs) {
   return m;
 }
 
+let BUNDLE = null;   // build() 开头算好：{ files, urls }
+
+/** 脚本块：默认加载 bundle（core → 语言包 → game）；URL 带 ?dev=1 时加载散文件。同步 document.write 保持执行顺序。 */
+function scriptBlock(lang) {
+  const loose = GI.scripts(lang);
+  const packs = loose.filter(s => s.startsWith('locales/'));
+  const packed = [BUNDLE.urls.core].concat(packs, [BUNDLE.urls.game]);
+  const arr = a => '[\n    ' + a.map(s => JSON.stringify(s)).join(',\n    ') + '\n  ]';
+  return `<script>
+/* 默认加载 bundle/（tools/build/gen-bundle.js 生成）；网址加 ?dev=1 则加载 js/ 下的散文件，便于逐文件断点 */
+(function () {
+  var packed = ${arr(packed)};
+  var loose = ${arr(loose)};
+  var list = /[?&]dev=1(&|$)/.test(location.search) ? loose : packed;
+  for (var i = 0; i < list.length; i++) document.write('<script src="' + list[i] + '"><\\/script>');
+})();
+</script>`;
+}
+
 function expand(tpl, lang, texts, fallbackTexts, pseudo, warnings) {
   const frag = rel => {
     const p = path.join(LOC, '_html', rel + '.html');
@@ -47,7 +66,7 @@ function expand(tpl, lang, texts, fallbackTexts, pseudo, warnings) {
   };
   let out = tpl.replace(/\{\{>\s*([\w/-]+)\s*\}\}/g, (a, rel) => expand(frag(rel), lang, texts, fallbackTexts, pseudo, warnings));
   out = out.replace(/<!--[\s\S]*?-->/g, '');                      // 开发者注释不进页面
-  out = out.replace(/\{\{scripts\}\}/g, GI.scripts(lang === 'pseudo' ? FALLBACK : lang).map(s => '<script src="' + s + '"></script>').join('\n'));
+  out = out.replace(/\{\{scripts\}\}/g, () => scriptBlock(lang === 'pseudo' ? FALLBACK : lang));
   out = out.replace(/\{\{lang\}\}/g, lang).replace(/\{\{base\}\}/g, '../../../');
   out = out.replace(/\{\{(html\.[\w.-]+)\}\}/g, (a, key) => {
     let v = texts.get(key);
@@ -99,7 +118,8 @@ function build(opt) {
   opt = opt || {};
   const { errors, outputs } = GL.build();
   const warnings = [];
-  const files = {};
+  BUNDLE = require('./gen-bundle').build();
+  const files = Object.assign({}, BUNDLE.files);
   const langs = GL.languages();
   const fb = flatTexts(FALLBACK, outputs);
   const shell = fs.readFileSync(path.join(LOC, '_html', 'shell.html'), 'utf8');

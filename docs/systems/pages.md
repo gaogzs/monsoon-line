@@ -40,12 +40,32 @@ locales/
 带 `<noscript>` 与 1 秒的 `<meta refresh>` 兜底。可用语言列表由 `gen-pages` 扫描 `locales/*/text/`（`GL.languages()`）写入。
 游戏内的语言切换界面还没做（启动器已经会读 `ml.lang`，到加第二种语言时在设置页里写它即可）。
 
+## bundle 与 `?dev=1`
+
+页面副本默认只加载 3–4 个文件，而不是 348 个 `<script>`（GitHub Pages 线上每个请求都要往返）：
+
+```
+bundle/core.js            version、changelog、math3d、text（到 js/core/text.js 为止）
+locales/<语言>/text.gen.js 语言包，原样不进 bundle（先 zh-CN，再页面自己的语言）
+bundle/game.js            其余全部脚本
+```
+
+- 由 `tools/build/gen-bundle.js` 生成，`gen-pages.js` 的 `build()` 会调它，所以**增删 js 文件后照常跑 `gen-pages.js` / 提交即可**，不需要手工维护文件清单；
+  顺序的唯一权威仍是 `gen-index.js`。生成物提交进仓库（pre-commit 钩子会重新生成并 `git add`），`smoke.js` 比对过期并编译一遍。
+- 只是按顺序拼接，不压缩、不改写代码，每个源文件前有 `/* ==== js/xxx.js ==== */` 横幅。唯一的改写：文件顶层的 `'use strict'` 换成同长度注释
+  （拼接后保留会让整个 bundle 严格性不一致；这些文件靠顶层 `var` 导出全局，不能包 IIFE），所以这些文件在 bundle 里按非严格模式运行。
+- 页面里的脚本引用带内容哈希（`bundle/game.js?v=8e22afb7`），内容一变地址就变，绕开 Pages 的缓存。
+- **调试时网址加 `?dev=1`**（如 `index.html?dev=1`，启动器会带查询串过去）：改为加载 `js/` 下的散文件，可以逐文件断点、报错行号直接对应源文件。
+  默认模式下报错行号是 bundle 里的行号，用横幅定位源文件。
+- 页面里是一小段内联脚本用同步 `document.write` 输出 `<script>`，保持执行顺序；`file://` 双击打开同样可用。
+
 ## 命令
 
 ```bash
 node tools/build/gen-locales.js        # 改了 locales/**/text 下的 JSON 之后：重新生成 text.gen.js
 node tools/build/gen-pages.js          # 改了模板片段、文本、或增删了 js 文件之后：重新生成页面副本与启动器
 node tools/build/gen-pages.js --check  # 只检查是否过期，不写文件（过期则退出码 1）
+node tools/build/gen-bundle.js         # 单独重新生成 bundle/（gen-pages.js 已包含这一步）；--check 只检查
 node tools/build/gen-pages.js --pseudo # 另生成 locales/pseudo/html/index.html：静态文本也包成 ⟦…⟧（gitignore，仅开发）
 ```
 

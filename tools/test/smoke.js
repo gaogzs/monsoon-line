@@ -296,6 +296,14 @@ for (const name of ORDER) {
     if (cur !== GP.files[f]) { fail(path.relative(ROOT, f) + ' 与模板 / 文本不一致 —— 跑一下 node tools/build/gen-pages.js'); stale++; }
   }
   if (!stale && !GP.errors.length) ok('页面副本与启动器（' + GP.langs.join('、') + '）与模板、文本一致');
+  /* bundle 已含在 GP.files 里（过期检查同上）；这里只编译一遍，语法错 / 重复声明在此炸出来 */
+  const vmB = require('vm');
+  let bundleOk = true;
+  for (const f of Object.keys(GP.files).filter(f => /[\\/]bundle[\\/]/.test(f))) {
+    try { new vmB.Script(GP.files[f], { filename: path.relative(ROOT, f) }); }
+    catch (e) { fail('bundle 无法编译 ' + path.relative(ROOT, f) + '：' + e.message); bundleOk = false; }
+  }
+  if (bundleOk) ok('bundle 可编译');
 }
 if (loadError) {
   fail('脚本加载失败 —— ' + loadError);
