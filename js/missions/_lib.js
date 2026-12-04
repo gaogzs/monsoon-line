@@ -179,7 +179,7 @@ function bombTheBase(bomber, w) {
 /* 失败原因：在 lose() 返回 true 之前调用，写 w.fail = { key, params }，
    结算页与失败无线电按 key 去 locales/zh-CN/text/fail.json 里取（fail.<key>.reason / .sub / .who / .radio）。
    玩家阵亡不用调它 —— 死因由 Ent.kill 记在 player.deathCause 上。
-   用法：if (基地没了) return Mission.fail(w, 'm2.baseLost'); */
+   用法：if (基地没了) return Mission.fail(w, 'm09.baseLost'); */
 var Mission = {
   fail: function (w, key, params) {
     w.fail = { key: key, params: params || {} };
