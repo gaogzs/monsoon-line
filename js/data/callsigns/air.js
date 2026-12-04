@@ -118,3 +118,15 @@ function squadCallsign(sq, n) {
   var c = CS_DOWNSTREAM[sq % CS_DOWNSTREAM.length];
   return c.cn + ' ' + c.en + '-' + n;
 }
+
+/* 友军呼号在战斗 UI（目标框、战术图）上的显示：与下游一致，写成「中文 ENGLISH」，
+   如 "长庚 VESPER-2"、"六分仪 SEXTANT"。label 本身仍是纯英文（探针、僚机判断、
+   无线电发声人都读它），只在画到屏幕上的那一刻转换。查不到词的（下游本来就是双语、
+   冬港已带中文）原样返回。 */
+var CS_FRIENDLY_WORDS = ['VESPER', 'SEXTANT', 'ALTAIR', 'VEGA', 'DENEB', 'CAPELLA', 'RIGEL', 'ARCTURUS', 'ANTARES'];
+function uiCallsign(label) {
+  if (!label) return label;
+  var m = /^([A-Z]+)(-\d+)?$/.exec(label);
+  if (!m || CS_FRIENDLY_WORDS.indexOf(m[1]) < 0) return label;
+  return T('data.callsigns.air.CS_FRIENDLY.' + m[1]) + ' ' + label;
+}

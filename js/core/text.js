@@ -5,9 +5,9 @@
    全在这个文件里。数据与脚本里只写键：
 
      T('aircraft.frigatebird.desc')            取文本
-     T('fail.m2.baseLost', { n: 3 })           文本里的 {{n}} 从第二个参数里按点号路径取值
+     T('fail.m08.shipLost', { name: 'x' })           文本里的 {{name}} 从第二个参数里按点号路径取值
      T.pick('radio.fox.variants', rng)         叶子是数组时随机挑一条
-     T.all('fail.m2.baseLost.radio')           叶子是数组时取全部（依次播的台词）
+     T.all('fail.m08.shipLost.radio')           叶子是数组时取全部（依次播的台词）
      T.has(key)    Text.keys(prefix)    Text.unused()
 
    JSON 在 file:// 下读不了，所以 tools/build/gen-locales.js 把它们合并成

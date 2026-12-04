@@ -47,7 +47,7 @@
      Resupply.validate(mission, world)    声明检查（探针用）：返回错误串数组
 
    world.resupply = { entries, status, away } ；status = { kind, … } 给 HUD 只读：
-     none | near { dist } | hold { t, hold, edge } | busy | empty | open
+     none | near { dist, r } | hold { t, hold, edge, dist?, r? } | busy | empty | open
    整备中的暂停由 Game 的 rearmOpen 标志负责（主循环不进 update），这里不管。
    只在函数体内引用 Ent / Loadout / WEAPONS / Arena / M3，所以加载期顺序无所谓。
    台词 / 跑道的随机用私有 LCG，不碰 Math.random。
@@ -391,6 +391,7 @@ var Resupply = (function () {
       else if (!e.armed) { e.t = 0; }                       // 刚整备完，还没离开
       else if (threatened(world, p)) { e.t = 0; st.kind = 'busy'; }
       else {
+        if (!e.def.edge && e.unit) { st.dist = hdist(p.pos, e.unit.pos); st.r = e.def.r; }   // 驻留中也给 HUD 距离 / 触发半径
         if (e.def.edge && !e.hinted) { e.hinted = true; ev = { hint: e }; }
         e.t += dt;
         st.kind = 'hold'; st.t = e.t; st.hold = e.def.hold; st.edge = !!e.def.edge;
@@ -403,7 +404,7 @@ var Resupply = (function () {
         }
       }
     } else if (near) {
-      st.kind = 'near'; st.dist = nearD;
+      st.kind = 'near'; st.dist = nearD; st.r = near.def.r;
     }
     return ev;
   }

@@ -135,11 +135,14 @@
     /* 整备：靠近（距离）/ 驻留中（n/hold）/ 规避中拒绝 / 补给耗尽。状态由 Resupply.update 写在 world.resupply.status。 */
     var rs = world && world.resupply && world.resupply.status;
     if (rs && rs.kind !== 'none' && rs.kind !== 'open') {
+      /* 距离 / 开始整备所需距离（触发半径），如 "6.0 KM/3.0 KM"；进了范围之后这一行继续留着 */
+      var fmtD = function (m) { return m < 1000 ? Math.round(m) + ' M' : (m / 1000).toFixed(1) + ' KM'; };
+      var rdTxt = rs.dist !== undefined && rs.r ? fmtD(rs.dist) + '/' + fmtD(rs.r) : null;
       if (rs.kind === 'near') {
-        var rd = rs.dist < 1000 ? Math.round(rs.dist) + ' M' : (rs.dist / 1000).toFixed(1) + ' KM';
-        list.push({ id: 'resupply', txt: T('ui.hud.panels.drawAlerts.resupply_near', { d: rd }), col: $.CY, font: F2, on: true, h: $.U(30) });
+        list.push({ id: 'resupply', txt: T('ui.hud.panels.drawAlerts.resupply_near', { d: rdTxt }), col: $.CY, font: F2, on: true, h: $.U(30) });
       } else if (rs.kind === 'hold') {
-        list.push({ id: 'resupply', txt: T('ui.hud.panels.drawAlerts.' + (rs.edge ? 'resupply_edge' : 'resupply_hold'), { n: rs.t.toFixed(1), t: rs.hold }), col: $.CY, font: F1, on: true, h: $.U(30) });
+        list.push({ id: 'resupply', txt: T('ui.hud.panels.drawAlerts.' + (rs.edge ? 'resupply_edge' : 'resupply_hold'), { n: rs.t.toFixed(1), t: rs.hold }), col: $.CY, font: F1, on: true, h: $.U(30),
+          sub: rdTxt || undefined, subH: rdTxt ? $.U(22) : undefined });
       } else if (rs.kind === 'busy') {
         list.push({ id: 'resupply', txt: T('ui.hud.panels.drawAlerts.resupply_busy'), col: $.AMBER, font: F2, on: bl, h: $.U(30) });
       } else if (rs.kind === 'empty') {

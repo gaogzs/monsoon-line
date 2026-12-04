@@ -251,6 +251,17 @@
           "i4": {
             "s1": "石英"
           }
+        },
+        "CS_FRIENDLY": {
+          "VESPER": "长庚",
+          "SEXTANT": "六分仪",
+          "ALTAIR": "牛郎",
+          "VEGA": "织女",
+          "DENEB": "天津",
+          "CAPELLA": "五车",
+          "RIGEL": "参宿",
+          "ARCTURUS": "大角",
+          "ANTARES": "大火"
         }
       }
     }

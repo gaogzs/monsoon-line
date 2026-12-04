@@ -13,8 +13,10 @@ Registry.aircraft({
   tags: ['unmanned'],
   id: 'folded_wing',
   name: 'KA-7', nick: 'Folded Wing', cn: T('aircraft.folded_wing.cn'),
-  // 实用升限（米）：AI 不会为了追人硬爬过这里，见 ai.js 的升限段
-  ceiling: 16000,
+  /* 实用升限（米）：AI 不会为了追人硬爬过这里，见 ai.js 的升限段。
+     要比最高的玩家机型（旗鱼 / 海燕 21 km）还高一点：16 km 的时候，高空关里它跟不上长机和玩家，
+     替长机挡弹、探路都无从谈起（和极速压过最快有人机是同一个设计：僚机必须跟得上）。 */
+  ceiling: 22000,
   role: T('aircraft.folded_wing.role'),
   faction: T('aircraft.folded_wing.faction'),
   planformType: T('aircraft.folded_wing.planformType'),

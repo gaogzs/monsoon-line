@@ -279,10 +279,10 @@
         s = radarXY(p, t.pos, cx, cy, R, range);
         /* 舰船和海上平台按阵营上色（与飞机同一套：友军绿、敌方红、中立灰）。
            以前一律灰色，打舰队战时分不清哪条是自己的 */
-        var isShip = !!(t.ship || t.platform);
-        ctx.strokeStyle = (t.team === 2) ? '#8fa3b2'
-          : isShip ? (t.team === p.team ? $.GREEN : $.RED)
-          : (t.ttype === 'air' ? $.AMBER : '#8fa3b2');
+        /* 所有任务目标（舰船、平台、地面设施、浮空平台）统一按阵营上色：
+           友军绿、敌方红、中立灰。以前地面设施一律灰、浮空平台一律琥珀，
+           敌对的防空浮台看着像中立，敌我的中继也分不出。 */
+        ctx.strokeStyle = (t.team === 2) ? '#8fa3b2' : (t.team === p.team ? $.GREEN : $.RED);
         ctx.lineWidth = 1.4;
         ctx.strokeRect(s.x - 3.5, s.y - 3.5, 7, 7);
       }

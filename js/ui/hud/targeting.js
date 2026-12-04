@@ -240,8 +240,8 @@
     /* 与敌方未锁定框同一格式：第一行机型，第二行呼号（压暗），再下面距离。 */
     /* 海上单位同敌方：第一行舰级，第二行舰名。 */
     var acTxt = t.ac ? (t.ac.name + ' ' + t.ac.cn) : (t.shipClass || null);
-    var line1 = acTxt || t.label || t.name || T('ui.hud.targeting.drawAllyMark.line1.s1');
-    var line2 = acTxt && t.label ? t.label : null;
+    var line1 = acTxt || uiCallsign(t.label) || t.name || T('ui.hud.targeting.drawAllyMark.line1.s1');
+    var line2 = acTxt && t.label ? uiCallsign(t.label) : null;
     $.text(ctx, line1, s.x + c + 6, s.y - c + 8, col, $.FS, 'left');
     var ly = s.y - c + 21;
     if (line2) { $.text(ctx, line2, s.x + c + 6, ly, 'rgba(185,200,212,0.62)', $.FS, 'left'); ly += 13; }
@@ -311,8 +311,8 @@
        第二行呼号（风味信息，压暗），最后一行距离。以前呼号在前。 */
     /* 两支海军的船同一格式：第一行舰级，第二行呼号 */
     var acTxt = t.ac ? (t.ac.name + ' ' + t.ac.cn) : (t.shipClass || null);
-    var line1 = gl(acTxt || t.label || t.name || '');
-    var line2 = acTxt && t.label ? gl(t.label) : null;
+    var line1 = gl(acTxt || uiCallsign(t.label) || t.name || '');
+    var line2 = acTxt && t.label ? gl(uiCallsign(t.label)) : null;
 
     var tx = s.x + sz + 7, ty = s.y - sz + 8;
     $.text(ctx, line1, tx, ty, col, $.FS, 'left');
@@ -393,7 +393,7 @@
     /* 数据块。行高统一由 ly 递推 —— 之前每一行都写死 y 偏移，
        中间插一行就得手工挪后面所有的数字。 */
     var tx = s.x + w + 8, ty = s.y - h;
-    var label = t.label || (t.name || T('ui.hud.targeting.drawLockBox.label.s1'));
+    var label = uiCallsign(t.label) || (t.name || T('ui.hud.targeting.drawLockBox.label.s1'));
     // 数据块的颜色跟着框走，保持一致
     var col = inNez ? $.RED : (outMax ? FAR : $.AMBER);
 
@@ -404,7 +404,7 @@
     if (t.ac || t.shipClass) {
       $.text(ctx, t.ac ? (t.ac.name + ' ' + t.ac.cn) : t.shipClass, tx, ly, col, 'bold 12px Consolas,monospace', 'left');
       ly += 14;
-      if (t.label) { $.text(ctx, t.label, tx, ly, col, $.FS, 'left'); ly += 14; }
+      if (t.label) { $.text(ctx, uiCallsign(t.label), tx, ly, col, $.FS, 'left'); ly += 14; }
     } else {
       $.text(ctx, label, tx, ly, col, 'bold 12px Consolas,monospace', 'left');
       ly += 14;

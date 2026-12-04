@@ -162,7 +162,7 @@
       } else {
         ctx.beginPath(); ctx.rect(tp.x - half, tp.y - half, half * 2, half * 2); ctx.fill(); ctx.stroke();
       }
-      if (big && t.label && !hostile) $.text(ctx, t.label, tp.x + half + $.U(4), tp.y + $.U(4), rgba(rgb, 0.95), $.FS, 'left');
+      if (big && t.label && !hostile) $.text(ctx, uiCallsign(t.label), tp.x + half + $.U(4), tp.y + $.U(4), rgba(rgb, 0.95), $.FS, 'left');
     }
 
     /* ---- 飞机：友军 / 中立 / 已掌握的敌机 ---- */
@@ -176,7 +176,7 @@
     }
     var pp = P(p.pos.x, p.pos.z);
     tri(pp.x, pp.y, dirOf(p.fwd), $.U(8), GREEN, true);
-    $.text(ctx, (typeof CALLSIGN !== 'undefined' && CALLSIGN.player) || 'VESPER-1', pp.x + $.U(11), pp.y - $.U(7), rgba(GREEN, 1), $.FS, 'left');
+    $.text(ctx, uiCallsign((typeof CALLSIGN !== 'undefined' && CALLSIGN.player) || 'VESPER-1'), pp.x + $.U(11), pp.y - $.U(7), rgba(GREEN, 1), $.FS, 'left');
     ctx.restore();
 
     /* ---- 标题 / 提示 / 比例尺 / 指北 / 图例（底板上，不被裁剪）---- */
