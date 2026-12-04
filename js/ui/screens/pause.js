@@ -51,6 +51,6 @@
 
   function buildHelpPage() {
     var body = document.getElementById('helpBody');
-    if (body) body.innerHTML = $.buildHelpHTML(false);
+    if (body) { body.innerHTML = $.buildHelpHTML(false); $.bindHelpTabs(body); }
   }
 })(Game);

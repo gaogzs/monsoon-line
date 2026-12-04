@@ -389,16 +389,13 @@ table.score tr.hi td:last-child{ color:var(--amber); font-weight:700; }
 /* ============================================================
    操作说明
    ============================================================ */
-.help-wrap{ flex:1 1 auto; display:grid; grid-template-columns:1fr 1fr; gap:34px;
-  padding:26px 44px; overflow-y:auto; min-height:0; }
-.help-col h3{ font-family:var(--mono); font-size:13px; color:var(--amber); letter-spacing:3px;
-  margin:6px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+.help-wrap{ flex:1 1 auto; display:block; padding:0 44px 26px; overflow-y:auto; min-height:0; }
 .khelp{ font-size:13px; line-height:1.95; color:#8fa3b2; margin:0 0 12px;
   padding-left:12px; border-left:2px solid var(--amber-d); }
 .khelp b{ color:var(--amber); }
-table.keymap{ width:100%; border-collapse:collapse; margin-bottom:26px; }
+table.keymap{ width:100%; border-collapse:collapse; margin-bottom:8px; }
 table.keymap td{ padding:7px 8px; font-size:13px; color:#8fa3b2; vertical-align:top; }
-table.keymap td:first-child{ width:150px; white-space:nowrap; }
+table.keymap td:first-child{ width:190px; white-space:nowrap; }
 kbd{ font-family:var(--mono); font-size:11.5px; padding:2px 7px; margin-right:2px;
   background:#101a23; border:1px solid var(--line2); border-bottom-width:2px; border-radius:3px; color:#cfe0ec; }
 .tips{ list-style:none; }
@@ -407,8 +404,20 @@ kbd{ font-family:var(--mono); font-size:11.5px; padding:2px 7px; margin-right:2p
 .tips b{ color:var(--cy); }
 .tips .red{ color:var(--red); }
 
+/* 手册页：顶部一排页签，下面是当前页签的内容；一次只显示一页 */
+.manual{ max-width:1080px; margin:0 auto; }
+.mtabs{ position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:6px; padding:14px 0 12px;
+  background:var(--bg, #070d12); border-bottom:1px solid var(--line); margin-bottom:18px; }
+.mtab{ font-family:var(--mono); font-size:13px; letter-spacing:2px; color:#8fa3b2; background:#0b141c;
+  border:1px solid var(--line); padding:7px 16px; cursor:pointer; }
+.mtab:hover{ color:#dbe8f2; border-color:var(--line2); }
+.mtab.on{ color:var(--amber); border-color:var(--amber-d); background:#14110a; }
+.mpane{ display:none; }
+.mpane.on{ display:block; }
+.mp{ font-size:13px; line-height:2; color:#8fa3b2; margin:0 0 10px; }
+.mp b{ color:var(--amber); font-weight:normal; }
+
 /* 实战指南：每节一组卡片，左边是 HUD 上真实样子的小图标，右边是说明 */
-.help-guide{ grid-column:1 / -1; }
 .gd-h{ font-family:var(--mono); font-size:13px; color:var(--amber); letter-spacing:3px;
   margin:10px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 .gd-sec{ margin-bottom:26px; }
@@ -710,7 +719,7 @@ kbd{ font-family:var(--mono); font-size:11.5px; padding:2px 7px; margin-right:2p
   .ac-list{ max-height:180px; border-right:none; border-bottom:1px solid var(--line); }
   .brief-wrap{ grid-template-columns:1fr; }
   .brief-side{ display:none; }
-  .help-wrap{ grid-template-columns:1fr; }
+  .help-wrap{ padding:0 18px 26px; }
   .cl-wrap{ padding:18px 18px 30px; }
   .ac-panel{ grid-template-columns:1fr; grid-template-areas:"view" "main" "weapons"; }
 }

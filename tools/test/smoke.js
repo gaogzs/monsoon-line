@@ -6621,6 +6621,41 @@ section('KA-7 默认挂载与携带量重量', () => {
   else ok('KA-7 默认挂载：翼下 TOR-3 ×2 + 内埋 CLA-4 ×2 按组落位，弹药池 drm 30 / mrm 12，满挂 loadFactor ' + lf6.toFixed(3) + '，打光 CLA-4 后减轻');
 });
 
+section('说明页', () => {
+  /* 飞行手册（六个页签）与暂停菜单速查：结构完整、没有渲染残留、按键表里的键真的有绑定、文案不写具体数值 */
+  const bad = [];
+  const $h = sandbox.Game.$;
+  const full = $h.buildHelpHTML(false), quick = $h.buildHelpHTML(true);
+  const tabs = (full.match(/data-mtab="([a-z]+)"/g) || []).map(x => x.replace(/.*="|"/g, ''));
+  const panes = (full.match(/data-mpane="([a-z]+)"/g) || []).map(x => x.replace(/.*="|"/g, ''));
+  if (tabs.length !== 6) bad.push('手册应有 6 个页签，实际 ' + tabs.length);
+  if (tabs.join() !== panes.join()) bad.push('页签与内容页对不上：' + tabs.join() + ' / ' + panes.join());
+  if ((full.match(/mtab on/g) || []).length !== 1 || (full.match(/mpane on/g) || []).length !== 1) bad.push('应当恰好一个页签与一页内容处于打开状态');
+  if (/undefined|\[object|\{\{/.test(full + quick)) bad.push('说明页 HTML 里有渲染残留（undefined / [object / {{）');
+  if (!/<kbd>/.test(quick) || !/class="tips"/.test(quick)) bad.push('暂停菜单速查应有按键表与要点');
+  if (quick.length > full.length / 4) bad.push('暂停菜单应只放速查，却有 ' + quick.length + ' 字符（手册 ' + full.length + '）');
+  // 文案不写具体数值：带单位的数字（km / m / s / 秒 / 米 / % / °）以后一改就过期
+  const nums = (full + quick).match(/\d+(\.\d+)?\s?(km|KM|m|s|秒|米|%|°|kPa)(?![A-Za-z])/g);
+  if (nums) bad.push('说明页文案里有具体数值：' + nums.slice(0, 5).join(' '));
+  // 按键表里的字母键 / 数字键都要在代码里有绑定（'Key' + 字母 / 'Digit' + 数字）
+  const fs16 = require('fs'), path16 = require('path');
+  let code = '';
+  (function walk(d) {
+    for (const e of fs16.readdirSync(d, { withFileTypes: true })) {
+      const q = path16.join(d, e.name);
+      if (e.isDirectory()) walk(q); else if (/\.js$/.test(e.name) && !/changelog\.js$/.test(e.name)) code += fs16.readFileSync(q, 'utf8');
+    }
+  })(path16.join(ROOT, 'js'));
+  const keys = new Set();
+  (full.match(/<kbd>[^<]*<\/kbd>/g) || []).forEach(k => k.replace(/<\/?kbd>/g, '').split(/\s*[\/+]\s*/).forEach(t => { if (/^[A-Z]$/.test(t) || /^[1-3]$/.test(t)) keys.add(t); }));
+  keys.forEach(k => {
+    const code1 = /^[A-Z]$/.test(k) ? 'Key' + k : 'Digit' + k;
+    if (code.indexOf(code1) < 0) bad.push('说明页写了按键 ' + k + '，但代码里没有 ' + code1 + ' 的绑定');
+  });
+  if (bad.length) bad.forEach(fail);
+  else ok('说明页：6 个页签与内容页一一对应、速查精简、无渲染残留、文案无具体数值、' + keys.size + ' 个字母 / 数字键都有绑定');
+});
+
 section('僚机掩护撒干扰弹', () => {
   const bad = [];
   const Wc = { time: 0, actors: [], targets: [], missiles: [], particles: [], bullets: [], silent: true, hitsLanded: 0, events: [] };

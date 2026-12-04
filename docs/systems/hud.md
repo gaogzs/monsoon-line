@@ -720,15 +720,30 @@ ctx.strokeText(t, x, y);
 
 - **暂停**：继续 / 放弃任务
 - **设置**：与独立设置页完全相同的控件
-- **操作说明**：`buildHelpHTML(true)` 生成的单栏版本
+- **操作说明**：`buildHelpHTML(true)` 生成的一屏速查（按键表 + 几条要点 + 指路到手册页）；完整内容只在主菜单的「飞行手册」页里
 
 页签切换由 `switchPauseTab(name)`（`js/ui/screens/pause.js`）处理。
 
-**操作说明是单一数据源**：`KEYMAP` 和 `TIPS` 两个数组（`js/ui/screens/settings.js`）同时喂给
-独立手册页和暂停菜单。早期这里是两份独立的 HTML，改一个忘一个。
+**操作说明在 `js/ui/screens/help.js`**（以前挤在 `settings.js` 里，批次 8 之后拆出并重写）。
+一份数据、两种出口：
 
-实战指南（`GUIDE`）同样两处共用。它里面的图标（`HELP_ICONS`）是手画的 SVG，
-颜色、虚实要和上面的 HUD 元素保持一致：改了锁定框、机炮圈或告警的样式，记得同步改这里。
+- **手册页** `buildHelpHTML(false)`：六个页签——快速上手 / 操作 / 看懂屏幕 / 武器与对抗 / 僚机与友军 / 进阶。
+  一次只显示一页；页签切换由 `bindHelpTabs(#helpBody)` 的事件委托负责（`buildHelpPage` 每次重写
+  innerHTML，委托只绑一次），上次看到哪一页会记在模块变量里，下次进来还在那一页。
+- **暂停速查** `buildHelpHTML(true)`：`QUICK_ROWS` 从 `KEYS` 里挑 13 行按键 + `QUICK_TIPS` 几条要点。
+  按键描述与手册页同源，改一处两边都变。
+
+数据是 `TABS`（页签 → 小节 → 段落 / 卡片 / 条目）与 `KEYS`（按键表，按用途分组），每条文字都是字面量
+`T('ui.screens.help.…')`，文字在 `locales/zh-CN/text/ui/screens/help.json`（按名字取键，不再是 `i0.i1.s1`）。
+小节里 `lead` 是引言、`paras` 是段落、`cards` 是带图标的卡片、`bullets` 是列表；卡片的 `icon` 取自
+`HELP_ICONS`。
+
+**写文案的约定：不写具体数值**（距离、时间、百分比、高度阈值）。平衡一调这些数字就过期，所以用「远 / 近 /
+一小会儿」这种定性的词；smoke 的「说明页」一节会拦住带单位的数字。图标（`HELP_ICONS`）是手画的 SVG，颜色、
+虚实要和 HUD 元素保持一致：改了锁定框、机炮圈或告警的样式，记得同步改这里。
+
+smoke 的「说明页」一节检查：六个页签与内容页一一对应且只开一页、没有 `undefined` / `[object` / `{{` 残留、
+速查远短于手册、文案无带单位的数字、按键表里的每个字母 / 数字键在代码里都有 `Key…` / `Digit…` 绑定。
 
 ---
 

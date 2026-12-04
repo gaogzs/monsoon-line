@@ -26,7 +26,8 @@
 | 相机 | `ui/camera.js` | `updateCamera`、出画处理（`frameDeficit` / `softClampFrame` / `stepFrameExtra`）、相机基 `camBasis(Y, P)` |
 | 画一帧 | `ui/frame.js` | `render()`、`pushStores` / `pushOneStore`、`tracerGeom` / `tracerParticles` / `drawTracers` |
 | 屏幕切换 | `ui/screens/nav.js` | `show` / `hideAll` / 指针锁定 |
-| 设置与手册 | `ui/screens/settings.js` | `SET_GROUPS` / `DEFAULTS` / `KEYMAP` / `TIPS` / `GUIDE`、`loadSettings` / `saveSettings`、`buildSettingsInto` / `buildHelpHTML` |
+| 设置 | `ui/screens/settings.js` | `SET_GROUPS` / `DEFAULTS`、`loadSettings` / `saveSettings`、`buildSettingsInto` |
+| 手册 | `ui/screens/help.js` | `TABS` / `KEYS` / `QUICK_ROWS` / `QUICK_TIPS` / `HELP_ICONS`、`buildHelpHTML` / `bindHelpTabs` |
 | 机库 | `ui/screens/hangar.js` + `hardpoints.js` | `$.hangarView`、`buildHangar(view)`、`buildHardpointEditor(ac, lo, view)` |
 | 简报 / 战役 | `ui/screens/brief.js` | `buildCampaignList`、`buildMissionList`、`buildBrief`、`drawMap`、`campaignOf` |
 | 资料库 / 更新记录 / 暂停 | `ui/screens/{codex,changelog,pause}.js` | `buildCodex`、`buildChangelog`、`togglePause` / `switchPauseTab` / `buildHelpPage` |
@@ -558,7 +559,7 @@ var WD_LIMIT = 1.5;
 | 界面 | 生成器 | 唯一数据源 |
 |---|---|---|
 | 设置（独立页 + 暂停页签） | `buildSettingsInto(container)` | `SET_GROUPS` + `DEFAULTS` |
-| 操作说明（手册页 + 暂停页签） | `buildHelpHTML(forPause)` | `KEYMAP` + `TIPS` + `GUIDE`（实战指南，图标由 `HELP_ICONS` 画） |
+| 操作说明（手册页 + 暂停页签） | `buildHelpHTML(forPause)`（`ui/screens/help.js`） | `TABS`（六个页签的小节）+ `KEYS`（按键表）；图标由 `HELP_ICONS` 画 |
 | 机库 | `buildHangar(view)` → `buildHardpointEditor(ac, lo, view)` | `AIRCRAFT` + `WEAPONS` + `$.loadouts` |
 | 战役选择 | `buildCampaignList()` | `CAMPAIGNS[]` + `cleared`（进度） |
 | 简报 | `buildBrief()` + `buildMissionList()` + `drawMap()` | `MISSIONS[missionIdx]` + `CAMPAIGNS[activeCampaign]` |
@@ -567,7 +568,7 @@ var WD_LIMIT = 1.5;
 | 结算 | `finish()` | 当场算出的 `score / rank / rows` |
 
 - `buildSettingsInto(container)` 先 `container.innerHTML = ''`，再按 `SET_GROUPS` 的组标题、`makeSetRow(item)` 逐项生成；`range / select / toggle` 三种控件各一支分支。改设置项**只需动 `SET_GROUPS` + `DEFAULTS`**，独立设置页与暂停菜单自动同步。视角用 `select`（而不是热切换）是刻意的：视角误触的代价是一瞬间失去态势感知，必须“主动选、确认”。
-- `buildHelpHTML(forPause)` 返回**两种排版**：`true` 单栏（暂停菜单，`<h4>` + `<table>`）、`false` 双栏（独立手册，两个 `.help-col`）。早期两处是两份独立 HTML，改一个忘一个。
+- `buildHelpHTML(forPause)` 返回**两种内容**：`true` 是暂停菜单的一屏速查（`<h4>` + 按键表 + 要点），`false` 是独立手册的六个页签（一次显示一页，`bindHelpTabs` 做切换）。按键描述同源，详见 [hud.md](hud.md) 的「暂停菜单」一节。
 - `buildHangar(view)` 与 `buildHardpointEditor(ac, lo, view)` **不再读写全局** `selectedAC` / `activeHpGroup`：视图状态都在 `view`（`Game.$.hangarView` 是机库页那一份，字段 `ac / group / ids / rebuild`；`ac` 读写 `$.selectedAC`），DOM 元素用 `$.viewEl(view, key)` 按 `view.ids` 取，所以别的界面可以传自己的一套 id 复用同一个编辑器。
 - 机库是**唯一让玩家做长期规划的地方**，所以 `buildHangar(view)` 每次都重算：`Loadout.resolve` / `Loadout.mass` / `Loadout.passive` → 六维条显示**挂载之后**的实际值（缩水段用暗红标出并写净损失）→ 挂载点编辑器 → 俯视图 `PLANFORM.draw()`。选机体时重置 `view.group`；`$.loadouts[ac.id]` 只在第一次访问时经 `getLoadout()` → `Loadout.defaults(ac)` 初始化，之后留着玩家的改动。
 - `buildBrief()` 末尾一定调 `drawMap(m)`；地图**不画陆地** —— 战役全在纯海域上进行，画岛等于承诺一片不存在的地形。`buildCodex()` 的条目支持 `build()` 动态生成，图鉴那几条必须动态出，否则改了 `js/data/` 文档就对不上。条目带 `mount()` 的，在 `innerHTML` 写进去之后再调（DOM 要先就位）—— `s4` 用它挂调节单元的 3D 预览。
