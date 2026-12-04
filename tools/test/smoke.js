@@ -6637,6 +6637,9 @@ section('说明页', () => {
   // 文案不写具体数值：带单位的数字（km / m / s / 秒 / 米 / % / °）以后一改就过期
   const nums = (full + quick).match(/\d+(\.\d+)?\s?(km|KM|m|s|秒|米|%|°|kPa)(?![A-Za-z])/g);
   if (nums) bad.push('说明页文案里有具体数值：' + nums.slice(0, 5).join(' '));
+  // 不写剧情内的内容：以后的战役里玩家未必扮演同一方、同一个人（具体人物 / 呼号 / 阵营 / 某战役才有的设定）
+  const story = ['长庚', 'VESPER', 'SEXTANT', '六分仪', '牛郎', '织女', '天津', '五车', '参宿', '大火', 'ALTAIR', 'ARCTURUS', 'DRYGULLY', '旱沟', '冬港', '调节单元', '分水', '上游', '下游'];
+  story.forEach(w => { if ((full + quick).indexOf(w) >= 0) bad.push('说明页里出现了剧情内的词：' + w); });
   // 按键表里的字母键 / 数字键都要在代码里有绑定（'Key' + 字母 / 'Digit' + 数字）
   const fs16 = require('fs'), path16 = require('path');
   let code = '';
@@ -6653,7 +6656,7 @@ section('说明页', () => {
     if (code.indexOf(code1) < 0) bad.push('说明页写了按键 ' + k + '，但代码里没有 ' + code1 + ' 的绑定');
   });
   if (bad.length) bad.forEach(fail);
-  else ok('说明页：6 个页签与内容页一一对应、速查精简、无渲染残留、文案无具体数值、' + keys.size + ' 个字母 / 数字键都有绑定');
+  else ok('说明页：6 个页签与内容页一一对应、速查精简、无渲染残留、文案无具体数值、无剧情内的词、' + keys.size + ' 个字母 / 数字键都有绑定');
 });
 
 section('僚机掩护撒干扰弹', () => {

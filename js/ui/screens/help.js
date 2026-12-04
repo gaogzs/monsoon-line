@@ -12,6 +12,7 @@
        暂停菜单 buildHelpHTML(true)   只放一屏速查：按键表 + 几条要点 + 指路到手册页
 
      写文案的约定：
+       - 不写剧情内的内容（具体人物、呼号、阵营名、某个战役才有的单位或设定）：以后的战役里，玩家未必扮演同一方、同一个人。
        - 不写具体数值（距离、时间、百分比、高度阈值）。这些数会随平衡调整改变，
          文字里写死就会过期；要说"远 / 近 / 一小会儿"就用定性的词。
        - 每条文本都是字面量的 T 键（在 ui.screens.help 之下），文字在 locales/<语言>/text/ui/screens/help.json。
@@ -132,8 +133,7 @@
           { name: T('ui.screens.help.section.weapons.seeker.card.gun.name'), text: T('ui.screens.help.section.weapons.seeker.card.gun.text') }
         ] },
       { title: T('ui.screens.help.section.weapons.pods.title'), paras: T.all('ui.screens.help.section.weapons.pods.paras') },
-      { title: T('ui.screens.help.section.weapons.aa.title'), paras: T.all('ui.screens.help.section.weapons.aa.paras') },
-      { title: T('ui.screens.help.section.weapons.cell.title'), paras: T.all('ui.screens.help.section.weapons.cell.paras') }
+      { title: T('ui.screens.help.section.weapons.aa.title'), paras: T.all('ui.screens.help.section.weapons.aa.paras') }
     ] },
     { id: 'wing', title: T('ui.screens.help.tab.wing'), sections: [
       { title: T('ui.screens.help.section.wing.cmd.title'), lead: T('ui.screens.help.section.wing.cmd.lead'), cards: [
@@ -141,8 +141,7 @@
           { name: T('ui.screens.help.section.wing.cmd.card.focus.name'), text: T('ui.screens.help.section.wing.cmd.card.focus.text') },
           { name: T('ui.screens.help.section.wing.cmd.card.cover.name'), text: T('ui.screens.help.section.wing.cmd.card.cover.text') }
         ] },
-      { title: T('ui.screens.help.section.wing.drone.title'), paras: T.all('ui.screens.help.section.wing.drone.paras') },
-      { title: T('ui.screens.help.section.wing.who.title'), paras: T.all('ui.screens.help.section.wing.who.paras') }
+      { title: T('ui.screens.help.section.wing.drone.title'), paras: T.all('ui.screens.help.section.wing.drone.paras') }
     ] },
     { id: 'adv', title: T('ui.screens.help.tab.adv'), sections: [
       { title: T('ui.screens.help.section.adv.energy.title'), paras: T.all('ui.screens.help.section.adv.energy.paras') },
