@@ -4,11 +4,11 @@
    由 tools/build/release.js 从 git 记录写出，每次提交前重新生成。
    标题页右上角显示它的时间与版本号，用来确认当前部署的是哪一版。 */
 var BUILD_STAMP = {
-  version: "v3.9.0",
-  time: '2026-12-04 15:06',
-  iso: '2026-12-04T15:06:43+09:00',
-  hash: '82e0583',
-  subject: "test/docs: 新战役的探针修正、基线重录、全程模拟与单位覆盖探针、文档更新"
+  version: "v3.9.1",
+  time: '2026-12-04 16:24',
+  iso: '2026-12-04T16:24:21+09:00',
+  hash: 'd9b953d',
+  subject: "feat: 页面改为加载 bundle（348 个 script → 3 个），?dev=1 回到散文件"
 };
 ;
 
@@ -17,9 +17,33 @@ var BUILD_STAMP = {
    由 tools/build/release.js 从 CHANGELOG.md 写出，每次发版后重新生成。
    主菜单的「更新记录」页读它。规则见 docs/VERSIONING.md。 */
 var CHANGELOG = {
-  "current": "v3.9.0",
-  "generated": "2026-12-04T15:06:43+09:00",
+  "current": "v3.9.1",
+  "generated": "2026-12-04T16:24:21+09:00",
   "releases": [
+    {
+      "version": "v3.9.1",
+      "date": "2026-12-04",
+      "title": "页面改为加载 bundle：348 个脚本合成 3 个",
+      "tag": "小版本",
+      "commit": "d9b953d",
+      "lead": "页面不再逐个加载 348 个 script，改为加载拼好的 bundle（核心 + 语言包 + 游戏），打开更快；网址后面加 `?dev=1` 仍然回到散文件，方便调试。这一版没有玩法改动。",
+      "sections": [
+        {
+          "h": "调整",
+          "items": [
+            "**页面加载 bundle**：`tools/build/gen-bundle.js` 按 `gen-index` 的顺序把 `js/` 拼成 `bundle/core.js`（到 `text.js` 为止）和 `bundle/game.js`，语言包夹在中间保持独立；只拼接不压缩，文件顶层的 `'use strict'` 换成同长度注释。`gen-pages.js` 的脚本块改成内联脚本，默认加载 bundle（带内容哈希，缓存随内容更新），`?dev=1` 加载散文件",
+            "提交前的钩子会把 bundle 一并重新生成并加入提交，`.gitattributes` 把它标为生成物"
+          ]
+        },
+        {
+          "h": "开发",
+          "items": [
+            "smoke 新增一条 bundle 可编译检查，语法错或重复声明会在这里炸出来；`docs/systems/pages.md` 补了「bundle 与 ?dev=1」一节",
+            "`probe-coord` / `probe-tail` 改用 `sk1` 做底图（战役改写后随机序列变了，统计类断言漂移，AI 代码没动）；`probe-missions` 调用各关的 `probeAssist`，16 关全部可完成。至此 smoke 与全部探针通过"
+          ]
+        }
+      ]
+    },
     {
       "version": "v3.9.0",
       "date": "2026-12-04",

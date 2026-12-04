@@ -13,6 +13,21 @@
 
 ---
 
+## [v3.9.1] 2026-12-04 · 页面改为加载 bundle：348 个脚本合成 3 个
+<!-- commit: d9b953d -->
+
+页面不再逐个加载 348 个 script，改为加载拼好的 bundle（核心 + 语言包 + 游戏），打开更快；网址后面加 `?dev=1` 仍然回到散文件，方便调试。这一版没有玩法改动。
+
+### 调整
+- **页面加载 bundle**：`tools/build/gen-bundle.js` 按 `gen-index` 的顺序把 `js/` 拼成 `bundle/core.js`（到 `text.js` 为止）和 `bundle/game.js`，语言包夹在中间保持独立；只拼接不压缩，文件顶层的 `'use strict'` 换成同长度注释。`gen-pages.js` 的脚本块改成内联脚本，默认加载 bundle（带内容哈希，缓存随内容更新），`?dev=1` 加载散文件
+- 提交前的钩子会把 bundle 一并重新生成并加入提交，`.gitattributes` 把它标为生成物
+
+### 开发
+- smoke 新增一条 bundle 可编译检查，语法错或重复声明会在这里炸出来；`docs/systems/pages.md` 补了「bundle 与 ?dev=1」一节
+- `probe-coord` / `probe-tail` 改用 `sk1` 做底图（战役改写后随机序列变了，统计类断言漂移，AI 代码没动）；`probe-missions` 调用各关的 `probeAssist`，16 关全部可完成。至此 smoke 与全部探针通过
+
+---
+
 ## [v3.9.0] 2026-12-04 · 分水岭行动重写：15 关新战役、成功后的收尾、友军呼号中英对照
 <!-- commit: 82e0583 -->
 
