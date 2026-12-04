@@ -46,7 +46,7 @@ function playthrough(id, opt) {
     let en = 0;
     for (const a of w.actors) {
       if (a.type) { res.types.add(a.type); if (BANNED.indexOf(a.type) >= 0 && !seenFriend.has('B' + a.type)) { seenFriend.add('B' + a.type); errors.push('出现了禁用单位 ' + a.type + '（' + (a.label || '') + '）'); } }
-      if (a.team === 1 && a.alive) { en++; if (a.special) res.weapons.add(a.special); if (a.ammoPool) for (const k of Object.keys(a.ammoPool)) if (a.ammoPool[k] > 0) res.weapons.add(k); }
+      if (a.team === 1 && a.alive) { en++; if (a.special) res.weapons.add(a.special); if (a.pods) a.pods.forEach(function (p) { res.weapons.add(p); }); if (a.ammoPool) for (const k of Object.keys(a.ammoPool)) if (a.ammoPool[k] > 0) res.weapons.add(k); }
       const mm = a.label && /^([A-Z]+)-(\d)$/.exec(a.label);
       if (mm && FS[mm[1]] && a.team === 0) {
         const want = mm[2] === '1' ? FS[mm[1]].model : 'folded_wing', key = a.label + ':' + a.type;

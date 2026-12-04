@@ -537,7 +537,7 @@ p.emcon      = false;            // EMCON-Δ 电磁静默（N 键切换）
 给 NPC 挂被动吊舱，`js/missions/` 把 `pods` 翻成 `[{wid,n:1}]` 交给
 `Ent.passiveEffects()`，再把结果写到 `a.armor / a.flares /
 a.silentLock` 上，`a.lockResist` 走 `Ent.setStealth`（与机体匿踪合并）。在这条路接通之前，**敌机不存在任何抗锁定能力** ——
-他们挂什么吊舱都只是数据表里的一行字（m3 的下游护航机现在挂了迷雾）。
+他们挂什么吊舱都只是数据表里的一行字（例如 m06 的 ROK-27 带 `vzu`）。
 
 ---
 

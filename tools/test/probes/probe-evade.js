@@ -20,7 +20,7 @@ function chk(name, cond, detail) {
 function base(seed) {
   const S = Sim.load({ seed });
   const { M3, Ent, AI, WEAPONS } = S.sandbox;
-  S.start(0);
+  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'sk1'));   // 用独立的 sk1 做底：不随战役改写而变 RNG 序列
   const G = S.sandbox.Game, w = G.__world(), p = G.__player();
   for (const a of w.actors) if (a !== p) a.alive = false;
   w.actors = w.actors.filter(a => a === p); w.targets.length = 0;

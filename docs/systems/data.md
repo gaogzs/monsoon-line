@@ -54,7 +54,7 @@
 | `canCarry(ac,w)` | 函数（`rules.js`） | — | `Game`、`preflight`、`Ent` |
 | `loadoutPenalty(lf)` | 函数（`rules.js`） | — | `Game` 面板 + `Ent` 物理 |
 | `exposedPoints` / `stealthValue` / `lockCutOf` + `STEALTH_LOCK_CUT` / `STEALTH_LOSS_PER_POINT` | 函数 / 常量（`rules.js`） | — | 匿踪折算，界面与物理共用 |
-| `VOICES` | 对象（`voices.js`） | 13 个任务（`m1`–`m12` + `sk1`） | `Game` 的 `Radio` |
+| `VOICES` | 对象（`voices.js`） | 16 个任务（`m01`–`m15` 空壳 + `sk1`） | `Game` 的 `Radio` |
 
 规模数字会随内容增长，以上是核对 `js/data/` 时的值——数错不会报错，只当参考。
 （旧的 `STORE_*` / `MISSILE_LEAD` / `FLARE_RD` / `HARD_MODELS` 这些并列的表已经不存在，字段并进了各自的单位文件，见上面"数据怎么组织"。）
@@ -216,7 +216,7 @@ defaultLoadout: { A: 'srm', B: 'v11', C: 'qsr', D: 'oep' }
 `route` 有两种用法（都由 `Ent` 的 `stepTarget` 航路分支执行，优先于 `drift`）：
 
 - `{ wp: [a, b], speed, loop: true }` —— 在两点间往返巡航，大部分舰船都是这种；
-- `{ wp: [...], speed, loop: false }` —— 真的航路，走到终点为止（m10 的登陆舰就是这样往北开）。
+- `{ wp: [...], speed, loop: false }` —— 真的航路，走到终点为止（`m10` 的登陆舰就是这样往北开）。
 
 不给 `route` 就是锚泊目标（只剩 `drift`）。
 
@@ -459,10 +459,10 @@ var tAcc = Math.min(w.life, Math.max(0, (w.speed - v0) / w.boost));
 
 ## VOICES（无线电台词）
 
-`js/data/voices.js`，一个全局对象；`who` / `cls` / `gap` 是数据，`tx` 是 `T('data.voices.VOICES.m1.start.i0.tx')` 这样的文本调用（文本在 `locales/zh-CN/text/data/voices.json`）。
+`js/data/voices.js`，一个全局对象；`who` / `cls` / `gap` 是数据，`tx` 是 `T('data.voices.VOICES.sk1.start.i0.tx')` 这样的文本调用（文本在 `locales/zh-CN/text/data/voices.json`）。
 
 ```js
-VOICES = { m1: { start: [...], tally: [...] }, m2: {...}, ..., m12: {...}, sk1: {...} }   // 13 个任务
+VOICES = { m01: {}, m02: {}, ..., m15: {}, sk1: { start: [...], win: [...], lose: [...], ... } }   // 16 个任务
 ```
 
 每个事件是**数组**，元素 `{ who, cls, tx, gap }`：
@@ -485,25 +485,15 @@ if (!v || !v[evt]) return;      // 找不到就静默返回
 
 ### 事件名与触发点
 
-> 触发处一栏里的 "M1 `tick`" 指对应的 `js/missions/m1.js`（现在一关一个文件）。**下表已按代码逐项核对**：每个任务文件里 `w.radio.play('<id>', '<事件>')` 的事件名与 `VOICES` 里定义的事件一一对应，没有"触发了但没台词"的；`start` 与 `allyDown` 由 `Game` 统一触发（`Radio.play($.mission.id, …)`）。
+v3.9 重写分水岭行动后，`m01`–`m15` 的台词**不再放在 `VOICES` 里**：关卡脚本用 `w.radio.raw` 现播（文本在 `locales/zh-CN/text/missions/<id>.json`），成功收尾时的友军欢呼由关卡写进 `w.winCheers`（见 [missions.md](missions.md#成功收尾与关卡流程辅助批次-8)）。所以这 15 关在 `VOICES` 里只是**空壳** `{}`（`preflight` 要求 `VOICES[id]` 存在）。目前真正有台词表的只有 `sk1`。
 
 | 任务 | 事件键 | 触发处 |
 |---|---|---|
-| m1 | `start` / `tally` `kill1` `kill2` `kill3` `lowQ` | `Game` 开局、`js/missions/` M1 `tick` |
-| m2 | `start` / `spotted` `relayDown` `radarDown` `ambush` `baseHit` `baseLow` `baseLost` | M2 `tick` |
-| m3 | `start` / `aceAppears` `bossHit` `bossPhase2` `aceKill` | M3 `tick` |
-| m4 | `start` / `spotted` `hubHit` | M4 `tick` |
-| m5 | `start` / `spotted` `radarDown` | M5 `tick` |
-| m6 | `start` / `contact` `lowQ` `half` | M6 `tick` |
-| m7 | `start` / `spotted` `landersDown` | M7 `tick` |
-| m8 | `start` / `fleetHit` `shipLost` | M8 `tick` |
-| m9 / m11 | `start` | `Game` 开局 |
-| m10 | `start` / `windowClosing` `lastOne` | M10 `tick`（时间到的那句是 `Game` 用 `Radio.raw` 直接发的） |
-| m12 | `start` / `contact` `aewDown` `cpDown` `bossPhase2` `aceKill` | M12 `tick` |
-| sk1 | `start` | `Game` 开局 |
-| 全部 | `allyDown` | `Game` 统一触发（`engine/game/update.js`）—— **但只有 `m1` 定义了这个事件**，其余任务里僚机阵亡这句会静默跳过 |
+| m01–m15 | 无（空壳） | — |
+| sk1 | `start` / `win` / `lose` | `start`：`Game` 开局（`mission-start.js` 里 `Radio.play($.mission.id, 'start')`）；`win`：成功收尾（`beginWin`）读 `VOICES.<关>.win`，排在 `w.winCheers` 之后、指挥官解释之前 |
+| 全部 | `allyDown` / `playerHit` | `Game` 统一触发（`engine/game/update.js`：僚机阵亡 / 玩家掉血，25 s 限频）—— **没有任何一关定义这两个事件**，所以这两句会静默跳过 |
 
-**已定义但当前无人播的事件**（上面一句"`finish()` 里没有 `Radio.play(..., 'win'/'lose')`"指的是 `js/engine/game/finish.js`）：每个任务（含 `sk1`）的 `win` / `lose`，数组都写好了，但 `finish()` 里没有 `Radio.play(..., 'win'/'lose')`。（`m1.playerHit` 已不是死数据：`engine/game/update.js` 在玩家掉血时触发，25 s 限频。）**这是一批"写好没接上"的台词**，改动前先确认是不是有意保留。
+`win` / `lose` 都由 `finish.js` 读取（`beginWin` 读 `win`；玩家阵亡的失败收尾读 `lose`），**不是** `Radio.play`，所以没有"触发处"一栏。
 
 ---
 

@@ -233,7 +233,7 @@ a.pos += a.vel * dt;
 `yT = min(11 km, ceilingEff − 2.5 km)` 以下为 1，往上在 S 空间里线性压低，到有效升限处刚好是 `1.05·vStall(y)`；
 `vStall(y)` 在 S 里也是线性的，所以整段都留有余量。升限以上继续外推（`thrustK` 下限 0.3）——速度掉到失速速度以下，
 自然**失速下沉**，坠回升限以下才改得出来。`clampCeiling`（AI）、`lock.js` 的目标筛选、机型页的"有效升限"都读 `ceilingEff`；
-玩家开局高度夹到 `ceilingEff − 500 m`（高空关 m3 / m6 / m12）。
+玩家开局高度夹到 `ceilingEff − 500 m`（高空关 m03 / m06）。
 17 个机型的有效升限见 `node tools/test/probes/probe-stall-alt.js` 末尾的表：除 ROK-40（15.6 km，数据 16 km）外都等于数据升限。
 为此改了两个机型的海平面失速速度：ROK-40 `vStall` 132 → 110，MERLI 78 → 72（单型降幅 ≤ 17%，翼面积 / 增升的合理范围；ROK-40 是重型慢机，不再往下压）。
 

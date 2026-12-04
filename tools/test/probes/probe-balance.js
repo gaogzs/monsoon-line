@@ -12,7 +12,7 @@
    v1.13.2 修了"航线永远到不了点"之后，第 2、5、8 关的轰炸机才第一次真的投弹 ——
    这个探针就是用来看那之后难度跳了多少。
 
-   用法：node tools/test/probes/probe-balance.js [--seeds 5] [--t 240] [--only m2]
+   用法：node tools/test/probes/probe-balance.js [--seeds 5] [--t 240] [--only m02]
    ============================================================ */
 'use strict';
 const Sim = require('../../lib/sim');
@@ -22,7 +22,7 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const NSEED = +opt('--seeds', 5);
 const T = +opt('--t', 240);
 const ONLY = opt('--only', null);
-const IDS = ONLY ? [ONLY] : ['m2', 'm5', 'm8'];
+const IDS = ONLY ? [ONLY] : ['m02', 'm05', 'm08'];
 
 function scenario(id) {
   return function (S) {

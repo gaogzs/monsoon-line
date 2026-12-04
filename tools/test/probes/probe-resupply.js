@@ -58,7 +58,7 @@ function runwayEnds(carrier) {
 {
   const S = Sim.load({ seed: 1 });
   const G = S.sandbox.Game;
-  const MI = S.sandbox.MISSIONS.findIndex(m => m.id === 'm8');
+  const MI = S.sandbox.MISSIONS.findIndex(m => m.id === 'm08');
   S.start(MI);
   const w = G.__world(), p = G.__player();
   const fresh = snap(p);                          // 开局状态
@@ -112,7 +112,7 @@ function runwayEnds(carrier) {
 {
   const S = Sim.load({ seed: 1 });
   const G = S.sandbox.Game, AC = S.sandbox.AIRCRAFT;
-  const MI = S.sandbox.MISSIONS.findIndex(m => m.id === 'm8');
+  const MI = S.sandbox.MISSIONS.findIndex(m => m.id === 'm08');
   S.start(MI);
   const w = G.__world(), p = G.__player(), carrier = w.refs.carrier;
   const ac = AC[0], st = G.__saveState();
@@ -312,7 +312,7 @@ function npcCase(label, missionId, setup, check) {
   chk(label + '：重新出现时弹药 / 机炮 / 干扰弹 / 血量全部补满', dd.length === 0, dd.join(','));
   check(S, w, a, ctx);
 }
-npcCase('NPC·航母（m8，reset runway）', 'm8', (S, w, a) => {
+npcCase('NPC·航母（m8，reset runway）', 'm08', (S, w, a) => {
   const c = w.refs.carrier;
   return { far: () => { a.pos.x = c.pos.x + 30000; a.pos.z = c.pos.z; a.pos.y = 3000; }, near: () => { a.pos.x = c.pos.x + 400; a.pos.z = c.pos.z; a.pos.y = 3000; }, c };
 }, (S, w, a, ctx) => {
@@ -320,15 +320,15 @@ npcCase('NPC·航母（m8，reset runway）', 'm8', (S, w, a) => {
   const best = ends.map(e => hd(e, a.pos)).sort((x, y) => x - y)[0];
   chk('NPC·航母：重新出现在某条跑道的末端（< 5 m）、略爬升、速度 ≥ 失速速度', best < 5 && a.fwd.y > 0.03 && a.speed >= S.sandbox.Ent.vStallAt(a) * 1.3, 'best=' + best.toFixed(2));
 });
-npcCase('NPC·界外整备区（m1，reset inward）', 'm1', (S, w, a) => {
+npcCase('NPC·界外整备区（m1，reset inward）', 'm01', (S, w, a) => {
   const ar = w.arenaDef, z = ar.cz - ar.half + 2500;
   return { far: () => { a.pos.x = ar.cx; a.pos.z = ar.cz; a.pos.y = 5000; }, near: () => { a.pos.x = ar.cx + 100; a.pos.z = z; a.pos.y = 5000; }, z, ar };
 }, (S, w, a, ctx) => {
   chk('NPC·界外区：同一位置、机头背对界外（+z）、平飞',
     Math.abs(a.pos.x - (ctx.ar.cx + 100)) < 5 && Math.abs(a.pos.z - ctx.z) < 5 && Math.abs(a.fwd.y) < 1e-6 && a.fwd.z > 0.999, JSON.stringify({ x: a.pos.x, z: a.pos.z, fwd: a.fwd }));
 });
-npcCase('NPC·平台（m9，reset 缺省 keep）', 'm9', (S, w, a) => {
-  const rig = w.refs.rigA;
+npcCase('NPC·平台（m9，reset 缺省 keep）', 'm09', (S, w, a) => {
+  const rig = w.refs.breakwater;
   return { far: () => { a.pos.x = rig.pos.x + 20000; a.pos.z = rig.pos.z; a.pos.y = 2500; }, near: () => { a.pos.x = rig.pos.x + 300; a.pos.z = rig.pos.z; a.pos.y = 2500; }, rig };
 }, (S, w, a, ctx) => {
   chk('NPC·keep：原位置重新出现（不被挪到别处）', Math.abs(a.pos.x - (ctx.rig.pos.x + 300)) < 5 && Math.abs(a.pos.z - ctx.rig.pos.z) < 5 && Math.abs(a.pos.y - 2500) < 5, JSON.stringify(a.pos));
@@ -340,7 +340,7 @@ const wingFull = a => clone({ ammoPool: a.ammoPool, gunAmmo: a.gunAmmo, flares: 
   // 不自主整备：残了、就在整备点上，也永远不触发
   const S = Sim.load({ seed: 1 });
   const G = S.sandbox.Game;
-  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm8'));
+  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm08'));
   const w = G.__world(), p = G.__player(), a = w.wings[2], c = w.refs.carrier;
   p.hp = p.maxHp = 1e9;
   drain(a);
@@ -361,7 +361,7 @@ function wingCase(label, missionId, drive, check) {
   G.__confirmRearm();
   check(S, w, p, a, full, before, ctx);
 }
-wingCase('僚机·航母（m8）', 'm8', {
+wingCase('僚机·航母（m8）', 'm08', {
   setup: (S, w) => { const c = w.refs.carrier; return { c, place: () => { const p = w.player; p.pos.x = c.pos.x + 300; p.pos.z = c.pos.z; p.pos.y = 3000; } }; }
 }, (S, w, p, a, full, before, ctx) => {
   const wings = Object.values(w.wings).filter(x => x && x.team === 0);
@@ -381,7 +381,7 @@ wingCase('僚机·航母（m8）', 'm8', {
   chk('僚机·航母：每架都出现在某条跑道的末端（< 5 m）', [...seen.values()].every(v => ends.some(e => hd(e, v.pos) < 5)));
   chk('僚机·航母：弹药 / 机炮 / 干扰弹 / 血量补满', [...seen.values()].every(v => diff(full, v.snap).length === 0) || diff(full, seen.get(a).snap).length === 0, '');
 });
-wingCase('僚机·界外区（m1）', 'm1', {
+wingCase('僚机·界外区（m1）', 'm01', {
   setup: (S, w) => { const ar = w.arenaDef; return { place: () => { const p = w.player; p.pos.x = ar.cx; p.pos.z = ar.cz - ar.half + 2500; p.pos.y = 5000; } }; }
 }, (S, w, p, a, full, before) => {
   const dd = diff(full, wingFull(a));
@@ -391,8 +391,8 @@ wingCase('僚机·界外区（m1）', 'm1', {
   chk('僚机·界外区：重置到跟随玩家的默认阵型位置', w.actors.indexOf(a) >= 0 && Math.hypot(a.pos.x - want.x, a.pos.y - want.y, a.pos.z - want.z) < 0.01, JSON.stringify(a.pos));
   chk('僚机·界外区：与玩家同航向（平飞背对界外）同速度', Math.abs(a.fwd.z - p.fwd.z) < 1e-9 && Math.abs(a.fwd.y) < 1e-9 && a.speed === p.speed);
 });
-wingCase('僚机·平台（m9，reset 缺省 keep）', 'm9', {
-  setup: (S, w) => { const r = w.refs.rigA; return { place: () => { const p = w.player; p.pos.x = r.pos.x + 300; p.pos.z = r.pos.z; p.pos.y = 2500; } }; }
+wingCase('僚机·平台（m9，reset 缺省 keep）', 'm09', {
+  setup: (S, w) => { const r = w.refs.breakwater; return { place: () => { const p = w.player; p.pos.x = r.pos.x + 300; p.pos.z = r.pos.z; p.pos.y = 2500; } }; }
 }, (S, w, p, a, full, before) => {
   const dd = diff(full, wingFull(a));
   chk('僚机·平台：立刻补满', dd.length === 0, dd.join(','));
@@ -403,7 +403,7 @@ wingCase('僚机·平台（m9，reset 缺省 keep）', 'm9', {
 {
   const S = Sim.load({ seed: 1 });
   const G = S.sandbox.Game, Ent = S.sandbox.Ent, M3 = S.sandbox.M3, AI = S.sandbox.AI;
-  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm1'));
+  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm01'));
   const w = G.__world(), p = G.__player(), ar = w.arenaDef;
   p.hp = p.maxHp = 1e9;
   const mk = (role, leader, formation, name) => {

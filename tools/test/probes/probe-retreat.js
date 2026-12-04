@@ -22,7 +22,7 @@ function chk(name, cond, detail) {
 function world(seed) {
   const S = Sim.load({ seed });
   const { M3, Ent, AI } = S.sandbox;
-  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm1'));
+  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm01'));
   const G = S.sandbox.Game, w = G.__world(), p = G.__player(), ar = w.arenaDef;
   for (const a of w.actors) if (a !== p) a.alive = false;
   w.actors = w.actors.filter(a => a === p);

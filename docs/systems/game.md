@@ -20,7 +20,7 @@
 | 发射 | `engine/game/launch.js` | `launch`、`fireEcm`、`salvoShots`、`vsSkill` |
 | 战斗结算 | `engine/game/combat.js` | `scanShot`、`resolveBullets`、`hitTarget`、`updateTargets`、`updateDEW` |
 | 每帧推进 | `engine/game/update.js` | `update(dt)`、`watchdog`、`compact` |
-| 结算 | `engine/game/finish.js` | `finish(win)`、`beginFail` / `endFail` / `failReason`（失败停留画面）、`combatEvents`、`killCredit`、`friendlyLosses` |
+| 结算 | `engine/game/finish.js` | `finish(win)`、`beginFail` / `endFail` / `failReason`（失败停留画面）、`beginWin` / `winReason`（成功停留画面）、`combatEvents`、`killCredit`、`friendlyLosses` |
 | 存档 | `engine/game/save.js` | `loadSave`、`saveGame`、`sanitizeLoadout`（键 `monsoonline.save.v1`） |
 | 输入 / 选目标 / 发射键 | `ui/input.js` | `bindInput`、`cycleTarget`、`rankTargets`、`fireSpecial`、`cycleSpecial`、`setWingCmd`、`toggleEmcon`、`updateTargetKey` |
 | 相机 | `ui/camera.js` | `updateCamera`、出画处理（`frameDeficit` / `softClampFrame` / `stepFrameExtra`）、相机基 `camBasis(Y, P)` |
@@ -191,13 +191,13 @@ watchdog(dt)                                            ← 所有飞机步进�
 
 > 地形告警音（`SFX.terrain()`）的条件：玩家 `pos.y < 260` 且在下扎——常规机型读 `fwd.y < −0.1`（机头朝下），悬停分支（`player.vtolOn`）里机头方向与航迹无关，改读**竖直速度** `vel.y < −5` m/s（HUD 的 TERRAIN 文字警告也同样按竖直速度，见 [hud.md](hud.md)）。另外 `AI.update` 对 `a.deck` 非空（还在甲板上起飞）的飞机不跑，离舰后才接手（`update.js` 的每架 AI 步进处）。
 mission.tick(world, dt);  compact()                     ← 三数组去死 + 粒子上限 + 延迟压缩 actors（死 / 离场超过 10 s 移除；击落记功 / 友军损失先入账 `world.gone`，见 `compactActors`）
-击杀统计 → 玩家受击台词 → 失败 / 胜负：failing 中则计时、到点 endFail()；否则 时限到 / mission.lose → beginFail()，mission.win → finish(true)（只有胜利 return）
+击杀统计 → 玩家受击台词 → 失败 / 胜负：failing 中则计时、到点 endFail()；否则 时限到 / mission.lose → beginFail()，mission.win → beginWin()（成功收尾，不直接结算；见下「成功收尾」）
 僚机损失台词（flags.allyDown 一次性触发器）
 updateCamera(dt)                                        ← 相机放在实体全部就位之后
 hits / banner 计时衰减
 ```
 
-`mission.win()` 命中时**直接 `return`**，那一帧不再 `updateCamera` —— 无所谓，`finish()` 已切到 `debrief`。失败不 return：`beginFail()` 之后 `state` 仍是 `playing`，相机与世界照常推进；只有 `endFail()` 把 `state` 切走时才在该处 return。
+`mission.win()` 命中时调 `beginWin()`，和失败一样**先停在游戏画面上**：`state` 仍是 `playing`，相机与世界照常推进，停留结束由 `endFail()`（失败、成功共用）调 `finish(win)` 并切走 `state`，只有那时才在该处 return。
 
 ### 电子战与支援单位：每帧的三个环节
 
@@ -285,12 +285,20 @@ banner / hitMark / 鼠标引导的 CMD 瞄准环（“被对空雷达截获”�
 ### 失败：`beginFail` / `endFail`（2.1）
 `engine/game/finish.js`。失败（被击毁、坠毁、关卡条件、时限）**先停在游戏画面上**：
 
-- `failReason()` 把原因整理成 `{ key, reason, sub, who, lines }`：关卡条件失败读 `world.fail`（`Mission.fail(w, key, params)` 写的，见 [missions.md](missions.md)），时限到是 `fail.timeUp`，玩家阵亡读 `player.deathCause`（`Ent.kill` 写：`type ∈ gun / missile / blast / script / crash-ground / crash-sea / unknown`，`by` 取呼号 / 舰级 / 名字，`weapon` 取武器名；`Ent.damage` 与 `Ent.hitAny` 的第五个参数 `info = { weapon, kind }` 就是为它服务的，缺省记 `unknown`）。文本全在 `locales/zh-CN/text/fail.json`（`fail.<key>.reason / sub / who / radio`，玩家阵亡用 `fail.death.<type>.*`）。
+- `failReason()` 把原因整理成 `{ key, reason, sub, who, lines }`：关卡条件失败读 `world.fail`（`Mission.fail(w, key, params)` 写的，见 [missions.md](missions.md)），时限到是 `fail.timeUp`，玩家阵亡读 `player.deathCause`（`Ent.kill` 写：`type ∈ gun / missile / blast / script / crash-ground / crash-sea / unknown`，`by` 取呼号 / 舰级 / 名字，`weapon` 取武器名；`Ent.damage` 与 `Ent.hitAny` 的第五个参数 `info = { weapon, kind }` 就是为它服务的，缺省记 `unknown`）。文本在 `locales/zh-CN/text/fail.json`（通用的 `fail.arena` / `fail.timeUp`、玩家阵亡的 `fail.death.<type>.*`）与 `locales/zh-CN/text/fail/<关>.json`（关卡条件，如 `fail.m08.shipLost`；`fail.<key>.reason / sub / who / radio`）。
 - `beginFail()`：写 `Game.failing = { t0, hold, fail }`；弹 `#failing` 覆盖层（`locales/_html/overlays/failing.html`：原因 + 详情 + `[结束]`）；`releasePointer()`；一次性入队失败无线电（关卡条件：该键的 `radio`；玩家阵亡：活着的僚机优先、否则预警机喊一句，再接 `VOICES.<关>.lose`，都不在则不播）；`hold = max(FAIL_HOLD_S, 台词总时长 + 1)`。
 - `failing` 期间：`controlPlayer` 冻结输入并让飞机平飞自动驾驶；H / Esc / 点按钮都是"结束"；暂停、重新锁鼠标、`fireSpecial`、换目标 / 僚机命令 / EMCON、鼠标瞄准位移全部被 `if ($.failing)` 挡掉；HUD 用 `HUD.dim` 压暗；不再判胜负。
 - `endFail()`：摘掉覆盖层、`finish(false)`，结算页的 `#dReason` / `#dReasonSub` 填同一份原因。
 
 失败台词的 `nogarble: true` 是留给 2.3 的标记：剧情台词不受电磁干扰乱码影响。
+
+### 成功收尾：`beginWin`（批次 8）
+`engine/game/finish.js`。`mission.win()` 达成后**不立刻结算**，复用失败用的 `$.failing`（多一个 `win: true`，并带 `snap` / `winInfo`）：
+
+- `winReason()` 读 `world.win`（关卡用 `Mission.win(w, key, params)` 写，见 [missions.md](missions.md#成功收尾与关卡流程辅助批次-8)）：文本 `win.<key>.reason / sub / who / radio[]`，键缺失或没调 `Mission.win` 就用 `win.default`（`who` 缺省取 `CALLSIGN.awacs`）。
+- `beginWin()` 入队台词的顺序：队里原有的先播完 → `w.winCheers`（友军欢呼，关卡脚本写）→ `VOICES.<关>.win`（仍兼容）→ 指挥官解释（`win.<key>.radio`）。`hold = clamp(原有积压 + 台词估算时长 + 2, 8, 30)` 秒（`WIN_HOLD_MIN / MAX`）。
+- 这一刻：`player.invulnerable = true`（玩家无敌）；`snapshotStats()` 冻结战绩，`finish(true)` 读快照而不读现场（停留期间残敌被打掉、友军再损失都不改结果）；`mission.outro(w)`（可选）调用一次，让残敌撤退之类；弹 `#failing` 覆盖层（加 `win` 类，标题 / 按钮文字取 `html.failing.titleWin / btnEndWin`）；播 `fanfare`；`$.banner` 显示 `MISSION COMPLETE`。
+- 停留期间 `update.js` 的胜负链在 `$.failing` 时直接略过：越界、时限（`timeLimit` 倒计时在成功收尾期间也停）、`lose()` 都不再判。点"继续"、Esc / H 可跳过；到时 `endFail()` 看 `failing.win` 调 `finish(true)`。
 
 ### `finish(win)`
 `engine/game/finish.js`。

@@ -131,7 +131,7 @@ const shown = () => Radio.log().filter(e => !e.dropped);
 
   const S2 = Sim.load({ seed: 1 });
   const { M3, Ent, AI, Chatter, Radio: R2, MISSIONS } = S2.sandbox;
-  S2.start(MISSIONS.findIndex(m => m.id === 'm1'));
+  S2.start(MISSIONS.findIndex(m => m.id === 'm01'));
   const G = S2.sandbox.Game, w = G.__world(), p = G.__player(), ar = w.arenaDef;
   const logOf = () => { for (let i = 0; i < 300; i++) R2.update(1 / 60); return R2.log(); };   // 先让队列走完再看日志
   const reset = () => { R2.clear(); w.chat = null; };
@@ -199,7 +199,7 @@ const shown = () => Radio.log().filter(e => !e.dropped);
 {
   const S3 = Sim.load({ seed: 5 });
   const { M3, Ent, AI, MISSIONS } = S3.sandbox;
-  S3.start(MISSIONS.findIndex(m => m.id === 'm1'));
+  S3.start(MISSIONS.findIndex(m => m.id === 'm01'));
   const G = S3.sandbox.Game, w = G.__world(), p = G.__player(), ar = w.arenaDef, R3 = S3.sandbox.Radio, T3 = S3.sandbox.T;
   for (const a of w.actors) if (a !== p) a.alive = false;
   w.actors = w.actors.filter(a => a === p); w.targets.length = 0;
@@ -225,7 +225,7 @@ const shown = () => Radio.log().filter(e => !e.dropped);
 {
   const S4 = Sim.load({ seed: 1 });
   const { M3, Ent, AI, Chatter, Radio: R4, MISSIONS, T: T4 } = S4.sandbox;
-  S4.start(MISSIONS.findIndex(m => m.id === 'm1'));
+  S4.start(MISSIONS.findIndex(m => m.id === 'm01'));
   const G = S4.sandbox.Game, w = G.__world(), p = G.__player();
   p.hp = p.maxHp = 1e9;
   const mk = (team, label, temperament, x) => {

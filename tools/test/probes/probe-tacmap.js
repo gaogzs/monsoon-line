@@ -61,14 +61,14 @@ function chk(name, cond, detail) {
       const ad = w.arenaDef; w.arenaDef = null; S.render(); w.arenaDef = ad;   // 没有 arena 的退化取景
     } catch (e) { bad.push(MS[mi].id + '：' + String(e.stack).split('\n').slice(0, 3).join(' | ')); }
   }
-  chk('13 关开着地图整帧渲染不抛错（含无 arena 的退化取景）', !bad.length, bad.join('；'));
+  chk('全部关卡开着地图整帧渲染不抛错（含无 arena 的退化取景）', !bad.length, bad.join('；'));
 }
 
 /* ---------- 敌方只画"已掌握"的 ---------- */
 {
   const S = Sim.load({ seed: 1, trace: true });
   const G = S.sandbox.Game;
-  S.start(0);
+  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm08'));   // 开局就有敌机的关
   const w = G.__world(), p = G.__player();
   const foes = w.actors.filter(a => a.team === 1 && a.alive);
   const redFill = () => {

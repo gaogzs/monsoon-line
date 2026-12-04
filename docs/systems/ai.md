@@ -401,17 +401,17 @@ a.route = {
 | `loiter` | `a, b, alt, time, until, jam` | a↔b 来回飞，time 到或 until 为真下一段，都不给就永远盘旋 |
 | `egress` | `wp, alt` | 到点离场消失（escaped） |
 
-`plan` 级 `jam` 整条航线生效（飞往站位途中也开机），`loiter` 段的 `jam` 可覆盖。已改用分段的：m2 轰炸机（goto → call bombTheBase → egress；尾炮是炮塔，见 turret.md）、m5 巡航（goto → call 播无线电 → egress）、m8 轰炸机（strike vsr，rangeK 0.8、alt 4500、timeout 150 → egress）、`jammerRoute`（goto → loiter，plan 级 jam）。
+`plan` 级 `jam` 整条航线生效（飞往站位途中也开机），`loiter` 段的 `jam` 可覆盖。现有关卡都用分段航线：轰炸机 / 攻击机（`strike` 段，如 m01 / m02 / m04 / m05 / m08 / m10 / m11 / m14 的 `vsr` / `vgt` 反舰弹，再 `egress`；m12 的轰炸机是 goto → call `bombTheBase` → egress，尾炮是炮塔，见 turret.md）、测绘机 / 警戒机的 `loiter`、`jammerRoute`（goto → loiter，plan 级 jam）。
 
 **盘旋型**（`route.loiter: true`，预警机，`js/missions/` 的 `spawnAewc()`）：
 到点后 `wp` 与 `exit` 互换，在两点之间来回飞、永不退场 —— 击落是唯一让它
 消失的方式。轰炸机是**事件**，预警机得一直在那儿看着。
 
-**巡视型**（`route.wps`，m5 的管理局勤务机 MERLI「水准」）：一串航点
+**巡视型**（`route.wps`，m03 的管理局勤务机 MERLI「水准」，`datum`，team 0）：一串航点
 `{ wps: [V…], wpIdx, wp, alt, arrive }`。到点就 `wpIdx = (wpIdx + 1) % wps.length`、
 `wp = wps[wpIdx]`、`alt = wp.y`（每个航点自带高度），有 `onArrive` 就调一次；
 飞完一圈从头再来，永不退场。到点判定里它**先于** `loiter` 检查。
-m5 的航点是单元编组中心、比编组基准高度低 1500 m，见 [missions.md](missions.md#调节单元阵列-spawncellfield)。
+m03 的航点是单元编组中心、比编组基准高度低 1500 m（以关卡文件为准），见 [missions.md](missions.md#调节单元阵列-spawncellfield)。
 
 **三段**：`ingress`（进场）→ 到点触发 `onArrive`，把 `wp` 换成 `exit`、
 `alt` 换成 `exitAlt` → `egress`（脱离）。飞完最后一段就 `alive = false`
@@ -687,5 +687,5 @@ M3 播撒机 0.25、护航 0.58–0.72、
 - **过载与体能**（`brain.js gTrack`，有人机，无人机 `tags.unmanned` 无此限制）：由速度方向的转动速率估算持续 G，> 0.85 × `gLimit`（机型 `ac.gLimit`，缺省 9）累计满 `G_SUSTAIN` 6 s → 视野变窄 `G_BLACKOUT` 1.5 s（机动放缓，不转向）。机型数据里没有 `gLimit` 字段，用缺省 9；玩家自己的灰视 / 红视在 `HudFx`（v3.6.2，纯显示、无惩罚，见 [hud.md](hud.md)）。
 - **态势记忆**（`memory.js`，skill ≥ 0.6）：能感知目标 = 近距目视（< 6 km）、雷达前半球（< 16 km、离机头 ≤ 120°）、己方预警机在线（`aewc`、未被压制）或同队别的 AI 离目标 < 8 km（数据链）；目标 `emcon` 或带 `lockResist` 时雷达 / 数据链距离缩小。感知不到 → `s.searching`：向 `lastKnown`（位置 + 速度外推，随时间衰减）飞，搜索中不开火，`T_SEARCH` 6 s 后放弃目标。低技能保持全知；面目标不适用。
 - **编队协同**（`coord.js`）：**护航**（`ai.ward`；`spawnEnemy({ ward })`）——无威胁时绕被护卫者转（R 4 km，leash 8 km），敌机进入被护卫者 8 km 内且反应延迟（`reactT`）过后转去拦截，被护卫者没了回到普通追击；**巡航队形**（`ai.fm = { mode: wedge|echelon|column, lead, idx }`；`spawnEnemy({ fm })`）——未交战跟队长槽位，目标进入 12 km / 被锁 / 来袭弹 / 掉血后整队解散；**脱离干扰区**——被压制 > 0.45 持续 2 s → `extend` 5 s、朝远离干扰源；**友军呼救**——我方 AI 被咬尾 / 血量 < 40% 喊一次 `help`（Chatter，冷却 20 s），Director 把"正在打求援者的敌机"评分 ×0.6。**自由飞行的干扰机**（v3.6.2，`spawnEnemy({ jam: {…}, ward })`）：`ai.jam = { wid, skill, trigK, dur, fadeTo, rekey, msg }`，`maneuver` 里 `s.jam && s.ward` 走 `escortDir`（离远了飞回去、近了绕着转，`ESCORT.R 4 km < jamRadius 12 km`），`update` 里调同一个 `jamAuto`（敌人进 `jamRadius × trigK` 才开吊舱），`behavior` 缺省 `recon`（受损前不接战），不追击。目前没有关卡使用；`probe-coord` E 段。
-- **环境事件**（`engine/ambient.js`，`mission.ambient = [{ type, p, cooldown, max, … }]`，缺省没有）：`distress`（Chatter help）、`reinforce`（边缘生成 n 架，我方 `spawnAlly` / 敌方 `spawnEnemy`，播一句无线电，`max` 缺省 1 次）、`straggler`（hp 25% 的飞机直接撤离）、`distant`（一句 fx 无线电）；每 5 s 掷一次骰，私有 LCG。13 关都没声明，批次 8 逐关选用。
+- **环境事件**（`engine/ambient.js`，`mission.ambient = [{ type, p, cooldown, max, … }]`，缺省没有）：`distress`（Chatter help）、`reinforce`（边缘生成 n 架，我方 `spawnAlly` / 敌方 `spawnEnemy`，播一句无线电，`max` 缺省 1 次）、`straggler`（hp 25% 的飞机直接撤离）、`distant`（一句 fx 无线电）；每 5 s 掷一次骰，私有 LCG。目前 16 个任务（`m01`–`m15` 与 `sk1`）都没声明。
 - **调试可视化**（`hud/debug.js`）：地址栏 `?debug=ai` 时（`HUD.debugAI`）在每架屏幕内的 AI 头上叠 mode / 目标 / 位格·技能·性格 / 角色·撤离·PSM·搜索·GLOC·锁定·照射标记。Director 扇区环（v3.6.2）：≥ 2 架友机时，以友机队质心为圆心、半径 8 km、玩家高度，每个扇区画两条半径线 + 一段弧（`M3.clipSeg` 裁近平面），弧中点标 `S<序号>/<总数>`；`AI.sectorOf` 公开（`director.js` 导出，`zz-api.js` 挂出）。

@@ -12,7 +12,7 @@
       大坡度时俯仰杆几乎没有垂直操纵权、要用偏航杆。曾经因为压杆方向写死，倒飞时把机头往上推；
    2. 任务数据与公式一致：石英 / 磁石在任务里的航线高度都在各自的最高可持续高度以下，
       而它们以前的高度（11 000 / 15 800 m）在以上（所以那时必然失速）；
-   3. 水准 m5 × 12 个种子（HEAD 上种子 4、6 失速）：失速 = 0，速度始终 ≥ 1.05·失速速度；
+   3. 水准 m03 × 12 个种子（HEAD 上种子 4、6 失速）：失速 = 0，速度始终 ≥ 1.05·失速速度；
    4. 全部关卡 × 150 s：所有走航线的 NPC 失速帧 = 0（同时守住 AI 和任务数据），并打印每个机型 / 关卡的条数，
       避免「没有这架飞机也算通过」。
 
@@ -114,12 +114,12 @@ console.log('\n== 2. 任务数据与公式一致 ==\n');
   check('磁石：以前的 15 800 m 在它之上（所以那时必然失速）', 15800 > alts.lodestone);
 }
 
-console.log('\n== 3. 水准 m5 × 12 个种子 ==\n');
+console.log('\n== 3. 水准 m03 × 12 个种子 ==\n');
 {
   const stallSeeds = []; let minRatio = 1e9, minV = 1e9, runs = 0;
   for (let seed = 1; seed <= 12; seed++) {
     const S = Sim.load({ seed }); const G = S.sandbox, E = G.Ent;
-    S.start(G.MISSIONS.findIndex(m => m.id === 'm5')); S.godMode();
+    S.start(G.MISSIONS.findIndex(m => m.id === 'm03')); S.godMode();
     const w = S.world, p = S.player;
     const d = w.actors.find(a => a.alive && a.ac && a.ac.id === 'datum');
     if (!d) continue;

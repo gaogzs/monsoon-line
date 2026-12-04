@@ -34,7 +34,7 @@ monsoon-line/
 │   ├── data/           aircraft/ weapons/ ships/ platforms/ targets/ turret-guns/ callsigns/
 │   │                   一个单位一个文件；rules.js（挂载规则函数）、voices.js、zz-seal.js
 │   ├── models/         _lib.js（ModelLib 共享构建器）、aircraft/ ships/ targets/ platforms/ ordnance/
-│   ├── missions/       _lib.js（共享生成器）、m1.js … 一关一个文件、campaigns.js
+│   ├── missions/       _lib.js（共享生成器）、m01.js … m15.js、sk1.js 一关一个文件、campaigns.js
 │   ├── engine/         entities/ ai/ game/（Game 的世界侧）、loadout、combat、turret、route、ballistics、audio
 │   ├── render/         render、render-gl、env/（RenderEnv）、planform/
 │   ├── ui/             hud/ screens/（各屏）、codex/、input、camera、frame、unitview、radio、sysnote
@@ -131,7 +131,7 @@ title · campaign · brief · hangar · codex · settings · help · changelog �
   早先的写法让任何拼错的 `data-go` 值都静默跳回标题页，出问题时
   完全看不出哪里错了。现在未知值什么也不做
 - `playing` 不是 DOM 屏幕，所有 overlay 都会被隐藏
-- **`failing` 是 `playing` 的子状态**（不是新的 `state` 值）：`Game.failing = { t0, hold, fail }` 非空时，世界继续模拟、输入冻结、HUD 压暗，弹出失败提示；`FAIL_HOLD_S`（起步 5 s，不短于失败台词时长）之后或点"结束"才 `finish(false)` 进 `debrief`
+- **`failing` 是 `playing` 的子状态**（不是新的 `state` 值）：`Game.failing = { t0, hold, fail }` 非空时，世界继续模拟、输入冻结、HUD 压暗，弹出失败提示；`FAIL_HOLD_S`（起步 5 s，不短于失败台词时长）之后或点"结束"才 `finish(false)` 进 `debrief`。**成功也走同一个子状态**：`mission.win()` 命中后 `beginWin()` 写 `Game.failing = { …, win: true }`，停留 8–30 s（友军欢呼、指挥官解释战况，玩家无敌）再 `finish(true)`
 - **`campaign` 是标题与简报之间的一层。** 它决定"打的是哪一场仗"，
   而"选哪一关"留在简报页（那里才有目标、威胁与情报）。
   战役清单由 `CAMPAIGNS`（`js/missions/`）驱动，
@@ -475,12 +475,12 @@ requestAnimationFrame(loop)
 
 ## 10. 如何加一关
 
-1. 在 `js/missions/` 末尾 `MISSIONS.push({...})`，字段照抄现有任何一关
+1. 在 `js/missions/` 下新建 `<id>.js`，写 `Registry.mission({ order, id, … })`（封存后汇成 `MISSIONS`），字段照抄现有任何一关；完整步骤见 [missions.md §9](systems/missions.md#9-加一关需要提供什么)
 2. 必须提供：`id` `no` `name` `en` `loc` `date` `altStart` `speedStart`
    `prose` `objectives` `threats` `intel` `map` `spawn()` `tick()` `win()` `lose()`；
    可选 `timeLimit`（秒，倒计时由 `Game` 统一处理，归零判负）
-3. 在 `js/data/` 的 `VOICES` 里加同名 `id` 的台词表，至少要有 `start`
-4. **把它的全局下标写进某个战役的 `missions` 数组**（见下一节）——
+3. 在 `js/data/voices.js` 的 `VOICES` 里加同名 `id` 的台词表（空壳 `{}` 即可：分水岭行动各关的台词由关卡脚本现播；启动预检只要求它存在）
+4. **把它的 id 写进某个战役的 `missions` 数组**（`js/missions/campaigns.js`，见下一节；封存时换成全局下标）——
    漏了这一步，关卡会存在但永远选不到，`preflight()` 会报出来
 5. 跑 `node tools/test/smoke.js`——它会自动检查新任务的字段完整性；
    再跑 `node tools/test/probes/probe-missions.js`——确认清空敌人之后这一关真的能赢
@@ -497,10 +497,9 @@ requestAnimationFrame(loop)
 
 ## 11. 如何加一场战役
 
-1. 在 `js/missions/` 的 `CAMPAIGNS` 里 `CAMPAIGNS.push({...})`，
+1. 在 `js/missions/campaigns.js` 里 `Registry.campaign({...})`，
    提供 `id` `no` `name` `en` `sub` `loc` `period` `desc` `missions`
-2. `missions` 里写**全局下标**，且每个下标只能属于一个战役。
-   新战役的关卡接着 `MISSIONS` 末尾追加，所以下标是连续的
+2. `missions` 里写**关卡 id**（封存时换成全局下标），且每关只能属于一个战役
 3. **不要动 `index.html` 和 `Game`** —— 战役屏由 `CAMPAIGNS` 生成。
    将来才做的战役可以写成 `missions: []`，它会以"资料封存"的
    不可点卡片出现在列表里（那类卡片**不写地名与年份**，

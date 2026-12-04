@@ -93,7 +93,7 @@ function fly(weapon, script, opts) {
   function scenarioG(seed) {
     const S2 = Sim.load({ seed });
     const { M3: M, Ent: E, AI, MISSIONS } = S2.sandbox;
-    S2.start(MISSIONS.findIndex(m => m.id === 'm1'));
+    S2.start(MISSIONS.findIndex(m => m.id === 'm01'));
     const G = S2.sandbox.Game, w = G.__world(), p = G.__player();
     for (const a of w.actors) if (a !== p) a.alive = false;
     w.actors = w.actors.filter(a => a === p); w.targets.length = 0;

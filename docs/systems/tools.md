@@ -58,7 +58,7 @@ tools/
 | 性格：随机保底、各机制 × 性格（咬尾 / 远射 / 超调 / 假撤退 / 选目标 / 加力 / 受伤） | `probe-temper.js`（约 40 s） |
 | AI 过失速机动（ace 触发 / 非 ace 与 noPSM / 无人机不触发 / TTI 门限 / 冷却） | `probe-psm-ai.js`（玩家侧的 PSM 在 `probe-psm.js`） |
 | FovWatch（保守调度与暴力检查逐事件一致、迟滞） | `probe-fovwatch.js` |
-| 武装浮空平台（`spawnTarget` 按 `TARGETS[model]` 挂炮塔 / `armed:false` 关闭 / 高原 relay 对玩家开火 / m2 三座默认武装） | `probe-relay.js` |
+| 武装浮空平台（`spawnTarget` 按 `TARGETS[model]` 挂炮塔 / `armed:false` 关闭 / 高原 relay 对玩家开火 / m02 三座默认武装） | `probe-relay.js` |
 | 通用甲板起飞（跑道起点生成 / 沿跑道离舰 / 宿主在开 / 同跑道占用与间隔 / 有人机与无人机） | `probe-deck.js` |
 | 无人机航母怪诞虫（机库波次放飞 / 库存守恒 / 弹药打空 recall 回收 / 母舰被压制） | `probe-carrier.js` |
 | AI 长机的无人机（巡航守编队、leash 范围内自选目标；母舰出击 / 防御只差 leash 大小；被压制退回规避） | `probe-drone-roles.js` |
@@ -407,7 +407,9 @@ OK   10 sk1  第四周    OK     win@34.5s lose@—  mount=0
 玩家无敌、不开火、不机动，量敌方行动本身的压力：`loseAt`（`mission.lose` 第一次为真的时刻）、我方单位损失、剩余血量、航线动作次数（`onArrive` + `call` 段 + strike 发射数）。
 它存在的理由：v1.13.2 修了"航线永远到不了点"之后，第 2、5、8 关的轰炸机才第一次真的投弹——这个探针用来看那之后难度跳了多少。
 
-| 关 | 3 种子 × 240 s（当前） | 备注 |
+> 下表是 v1.13.2 时旧 m2 / m5 / m8 的测量值；v3.9 关卡重写后同 id 已是新关卡，**数字未重测**，仅作历史参考。
+
+| 关 | 3 种子 × 240 s（v1.13.2 旧关） | 备注 |
 |---|---|---|
 | m2 | 基地血量 62%，航线动作 2 次 | v1.13.2 修航线前是 100% / 0 次 |
 | m5 | 血量 100%，动作 1 次 | |

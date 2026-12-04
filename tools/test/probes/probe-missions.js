@@ -33,7 +33,7 @@ for (let mi = 0; mi < MISSIONS.length; mi++) {
     const pl = G.__player();
     pl.hp = pl.maxHp = 1e9;              // 玩家不死，排除"被打下来"的干扰
 
-    const FPS = 60, LIMIT = 150;         // 最多跑 150 秒游戏时间
+    const FPS = 60, LIMIT = 900;         // 最多跑 900 秒游戏时间（长关：m05 / m15 的剧情节奏要跑到 9–14 分钟才收尾，多数关 1 秒内就赢了）
     for (let f = 0; f < FPS * LIMIT; f++) {
       // 每 0.5 秒清一次：新生成的增援/波次也一并清掉
       if (f % 30 === 0) {

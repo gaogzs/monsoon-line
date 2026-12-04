@@ -100,6 +100,8 @@ for (const ac of G.AIRCRAFT) {
     rIn.nan ? 'NaN' : 'stall ' + rIn.stallT.toFixed(1) + ' s, y ' + rIn.minY.toFixed(0) + '…' + rIn.maxY.toFixed(0) + ' / v ' + rIn.a.speed.toFixed(0));
 
   // 4. 升限以上 2500 m：失速下沉，回到升限以下后能改出
+  //    （升限顶到世界高度上限 22 km 的机型——KA-7 折翼，要跟上 21 km 的玩家机——没有"升限以上"可测，跳过这一步）
+  if (cEff >= 21500) { console.log('  .     ' + id + '：升限已顶到世界上限，跳过升限以上的测试'); continue; }
   const yB = Math.min(cEff + 2500, 22000);
   probe.pos.y = yB;
   const aUp = make(ac, yB, ph.vMil * Ent.thrustK(probe, yB));

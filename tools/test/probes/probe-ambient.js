@@ -17,7 +17,7 @@ function chk(name, cond, detail) {
 function scene(ambient, trace) {
   const S = Sim.load({ seed: 3, trace: !!trace });
   const { M3, Ent, AI, MISSIONS } = S.sandbox;
-  const idx = MISSIONS.findIndex(m => m.id === 'm1');
+  const idx = MISSIONS.findIndex(m => m.id === 'm01');
   if (ambient) MISSIONS[idx].ambient = ambient;
   S.start(idx);
   const G = S.sandbox.Game, w = G.__world(), p = G.__player();
@@ -36,7 +36,7 @@ function scene(ambient, trace) {
 {
   const W = scene([{ type: 'distress', p: 1, cooldown: 10 }]);
   W.step(60 * 30);
-  const lines = W.R.log().filter(e => e.who === 'ALPHA-1');
+  const lines = W.R.log().filter(e => e.who !== 'SEXTANT');
   chk('B distress：我方呼号播出求援', lines.length >= 1, 'lines=' + lines.length);
   chk('C cooldown：30 s 内最多触发 3 次（冷却 10 s，节拍 5 s）', lines.length <= 3, 'lines=' + lines.length);
 }

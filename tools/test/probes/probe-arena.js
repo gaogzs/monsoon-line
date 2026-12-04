@@ -66,7 +66,7 @@ function chk(name, cond, detail) {
 function extendRun(steerOn) {
   const S = Sim.load({ seed: 3 });
   const G = S.sandbox.Game, A = S.sandbox.Arena, M3 = S.sandbox.M3;
-  S.start(0);
+  S.start(S.sandbox.MISSIONS.findIndex(m => m.id === 'm08'));   // 开局就有敌机的关
   const w = G.__world(), p = G.__player(); p.hp = p.maxHp = 1e9;
   const e = w.actors.filter(a => a.team === 1 && a.alive && a.ai && !a.route && a.ai.role !== 'drone')[0];
   const ar = w.arenaDef;
@@ -90,9 +90,10 @@ function extendRun(steerOn) {
   chk('对照组确实会飞出去（测试有效）', off.outT > 10);
   chk('开软转向：越界累计 < 6 s、最远越界 < 3 km', on.outT < 6 && on.maxOut < 3000);
 }
-for (const mi of [0, 4, 8, 11]) {
+for (const mid of ['m01', 'm05', 'm09', 'm12']) {
   const S = Sim.load({ seed: 5 });
   const G = S.sandbox.Game, A = S.sandbox.Arena;
+  const mi = S.sandbox.MISSIONS.findIndex(m => m.id === mid);
   S.start(mi);
   const w = G.__world(), p = G.__player(); p.hp = p.maxHp = 1e9;
   const ar = w.arenaDef, outT = new Map();

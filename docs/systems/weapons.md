@@ -626,13 +626,13 @@ if (!(Math.random() < chance)) continue;
 
 ## 调节单元附近开火
 
-**没有交战规则锁定。** 旧版 m3 的"阵列空域 5 km 内禁用 `asm / agm / bomb`"
+**没有交战规则锁定。** 旧版 m3（v3.9 重写前）的"阵列空域 5 km 内禁用 `asm / agm / bomb`"
 （`roeRestricted()`、`world.roeBlocked`、`launch()` 拦截、HUD"交战规则生效"、desc 末尾那句提示）已整个删掉。
 
 现在每一关头顶都有调节单元（见 [missions.md](missions.md#调节单元阵列-spawncellfield)），
 `launch()` 不看它们。约束只剩后果：单元是 `team: 2` + `friendlyAsset`，
 玩家的弹打掉一个记一次 `friendlyLoss`（结算扣分）。
-文字上只剩一句"谨慎使用重型武器"——m3 简报 / 目标、m3 的 SEXTANT 电台、一条帮助提示、图鉴 `s2` / `s4`。
+文字上只剩一句"谨慎使用重型武器"——设置页的一条帮助提示、图鉴 `s2` / `s4`（旧版 m3 简报 / 电台里的那几句随关卡重写已不在了）。
 
 ---
 
