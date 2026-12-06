@@ -47,11 +47,11 @@
         "spotted": "你被雷达看到了，防空浮台在照射。压低。",
         "jam": "磁石开机，雷达会出雪花。",
         "bantRigelSearch": "雾里没什么好说的。看见船，我们就顶上去。",
-        "bantVegaCloud": "云底就在头顶，这个高度，我的数字没用。长庚，别往上蹭。",
+        "bantVegaCloud": "云底就在头顶，这个高度，我的数字没用。VESPER，别往上蹭。",
         "bantRigelEscort": "护航那两艘盯着呢。我从侧面顶过去，你别磨蹭。",
         "bantRigelWaveA": "砂岩来了。别聊了，贴着水打。",
         "bantRigelStation": "浅滩站是我们唯一的窝，别让他们啃烂了。",
-        "bantVegaDepot": "浮台的雷达在雾里看不远，我的数字也差不多。长庚，别给它机会。"
+        "bantVegaDepot": "浮台的雷达在雾里看不远，我的数字也差不多。VESPER，别给它机会。"
       },
       "hud": {
         "search": "找到船队",

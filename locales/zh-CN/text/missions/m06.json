@@ -40,12 +40,12 @@
         "dwOutCmd": "DRYWELL 在脱离，他退得很整齐。别追，先解决剩下的。",
         "lossWarn": "友军机组已经有损失。别把他们丢在高空。",
         "energy": "你的速度太低了。高空里没有速度就没有机动，先压低机头换速度。",
-        "bantVegaAltitude": "这层空气薄，拉杆每一下都是在花能量。长庚，省着点用。",
+        "bantVegaAltitude": "这层空气薄，拉杆每一下都是在花能量。VESPER，省着点用。",
         "bantArcFirstKill": "听见了，他们的频道里少了一个声音。",
         "bantCapellaHome": "我在。……底下还有人等着我们回去，慢慢来，不急。",
         "bantArcQuiet": "听见了，他们突然不说话了。这种安静我不喜欢。",
-        "bantCapellaAmbush": "东面的我也看见了。我在，长庚，你别往下掉。",
-        "bantVegaDwOut": "他走得比来时还稳，老手。长庚，你也记着：退得整齐，比冲得漂亮难。"
+        "bantCapellaAmbush": "东面的我也看见了。我在，VESPER，你别往下掉。",
+        "bantVegaDwOut": "他走得比来时还稳，老手。VESPER，你也记着：退得整齐，比冲得漂亮难。"
       },
       "hud": {
         "engage": "保持高度接敌，打散 DRYWELL 编队",
