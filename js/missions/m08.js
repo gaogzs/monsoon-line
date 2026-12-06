@@ -18,6 +18,17 @@
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
   }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
+  }
   function hostileAir(w) {
     var n = 0;
     for (var i = 0; i < w.actors.length; i++) if (w.actors[i].team === 1 && w.actors[i].alive) n++;
@@ -219,6 +230,15 @@
         w.flags.carrierHit = true;
         say(w, NAVAL_NAMED.humpback, 'cmd', T('missions.m08.r.carrierHit'), 1.0);
       }
+      /* 队友闲聊（allies：ALTAIR / VEGA / DENEB / CAPELLA 的小队长机） */
+      var AL = S.allies[0], VG = S.allies[1], DN = S.allies[2], CP = S.allies[3], pOK = w.player.alive;
+      bant(w, 'bantDenebEast', DN, pOK && Phase.is(w, 'east') && Phase.since(w) > 20, function () { return T('missions.m08.r.bantDenebEast'); });
+      bant(w, 'bantVegaSnow', VG, pOK && Phase.is(w, 'east') && Phase.since(w) > 55, function () { return T('missions.m08.r.bantVegaSnow'); });
+      bant(w, 'bantCapellaNorth', CP, Phase.is(w, 'north') && Phase.since(w) > 15, function () { return T('missions.m08.r.bantCapellaNorth'); });
+      bant(w, 'bantAltairBombers', AL, Phase.is(w, 'bombers') && Phase.since(w) > 25, function () { return T('missions.m08.r.bantAltairBombers'); });
+      bant(w, 'bantDenebCarrier', DN, !!w.flags.carrierHit, function () { return T('missions.m08.r.bantDenebCarrier'); }, 8);
+      bant(w, 'bantVegaLate', VG, pOK && !!w.waves.B && w.time - w.waveBT > 90, function () { return T('missions.m08.r.bantVegaLate'); });
+
       if (!w.flags.lastBomber && w.waves.B && bn === 1) {
         w.flags.lastBomber = true;
         say(w, CALLSIGN.awacs, 'cmd', T('missions.m08.r.lastBomber'), 1.0);

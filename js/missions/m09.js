@@ -17,6 +17,17 @@
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
   }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
+  }
   function hz(a, b) { var dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz); }
   function hostileAir(w) {
     var n = 0;
@@ -178,6 +189,15 @@
       var key = Phase.is(w, 'suppress') ? 'suppress' : Phase.is(w, 'cairn') ? 'cairn' : Phase.is(w, 'reinforce') ? 'reinforce' : 'strike';
       w.objective = T('missions.m09.hud.' + key);
       w.objectiveSub = T('missions.m09.hud.' + key + 'Sub', { n: Math.max(0, Math.round(sl.hp / sl.maxHp * 100)), m: live(S.reeds) });
+
+      /* 队友闲聊（allies：ARCTURUS / ANTARES / DENEB 的小队长机） */
+      var AR = S.allies[0], AN = S.allies[1], DN = S.allies[2], pOK = p.alive;
+      bant(w, 'bantAntaresStart', AN, pOK && Phase.is(w, 'suppress') && Phase.since(w) > 18, function () { return T('missions.m09.r.bantAntaresStart'); });
+      bant(w, 'bantDenebHands', DN, pOK && Phase.is(w, 'suppress') && Phase.since(w) > 60, function () { return T('missions.m09.r.bantDenebHands'); });
+      bant(w, 'bantArcCairn', AR, !!w.flags.cairnNear, function () { return T('missions.m09.r.bantArcCairn'); }, 12);
+      bant(w, 'bantAntaresFire', AN, !!w.flags.cairnFire, function () { return T('missions.m09.r.bantAntaresFire'); }, 6);
+      bant(w, 'bantDenebEast', DN, pOK && Phase.is(w, 'reinforce') && Phase.since(w) > 15, function () { return T('missions.m09.r.bantDenebEast'); });
+      bant(w, 'bantArcStrike', AR, pOK && Phase.is(w, 'strike') && Phase.since(w) > 20, function () { return T('missions.m09.r.bantArcStrike'); });
 
       if (!w.flags.baseHit && (S.breakwater.hp < S.breakwater.maxHp * 0.7 || S.shoal.hp < S.shoal.maxHp * 0.7)) {
         w.flags.baseHit = true;

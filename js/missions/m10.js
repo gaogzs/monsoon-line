@@ -36,6 +36,18 @@
     ]);
   }
 
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
+  }
+
   Registry.mission({
     order: 100,
     id: 'm10',
@@ -193,6 +205,15 @@
           break;
         }
       }
+      /* 队友闲聊（allies：ALTAIR / VEGA / DENEB 的小队长机；时限类按剩余时间触发，避开 SEXTANT 的报时点） */
+      var AL = S.allies[0], VG = S.allies[1], DN = S.allies[2], pOK = w.player.alive, going = !w.flags.enough && left > 0;
+      bant(w, 'bantDenebWindow', DN, pOK && Phase.is(w, 'contact') && Phase.since(w) > 25, function () { return T('missions.m10.r.bantDenebWindow'); });
+      bant(w, 'bantAltairNoBase', AL, pOK && going && left <= 700, function () { return T('missions.m10.r.bantAltairNoBase'); });
+      bant(w, 'bantVegaFirst', VG, !!w.flags.first, function () { return T('missions.m10.r.bantVegaFirst'); }, 20);
+      bant(w, 'bantDenebEast', DN, pOK && Phase.is(w, 'strike') && Phase.since(w) > 20, function () { return T('missions.m10.r.bantDenebEast'); });
+      bant(w, 'bantVegaClock', VG, pOK && going && left <= 380, function () { return T('missions.m10.r.bantVegaClock'); });
+      bant(w, 'bantAltairLast', AL, pOK && going && left <= 150, function () { return T('missions.m10.r.bantAltairLast'); });
+
       if (sunk >= 1 && !w.flags.first) { w.flags.first = true; say(w, 'ALTAIR-1', 'ally', T('missions.m10.r.first'), 1.0); }
     },
 

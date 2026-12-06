@@ -18,6 +18,17 @@
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
   }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
+  }
   function hz(a, b) { var dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz); }
 
   /* 真方位（度，0–359）：从 p 看向 q，按本关 axis 换算 */
@@ -223,6 +234,15 @@
         }
       }
       if (Phase.is(w, 'search')) w.objectiveSub = T('missions.m07.hud.searchSub');
+
+      /* 队友闲聊（VEGA = allies[0]，RIGEL = allies[1]） */
+      var V = S.allies[0], R = S.allies[1], pOK = p.alive;
+      bant(w, 'bantRigelSearch', R, pOK && Phase.is(w, 'search') && Phase.since(w) > 30, function () { return T('missions.m07.r.bantRigelSearch'); });
+      bant(w, 'bantVegaCloud', V, pOK && Phase.is(w, 'search') && Phase.since(w) > 85, function () { return T('missions.m07.r.bantVegaCloud'); });
+      bant(w, 'bantRigelEscort', R, pOK && Phase.is(w, 'convoy') && Phase.since(w) > 15, function () { return T('missions.m07.r.bantRigelEscort'); });
+      bant(w, 'bantRigelWaveA', R, !!w.waves.A && w.time - w.waveAT > 12, function () { return T('missions.m07.r.bantRigelWaveA'); });
+      bant(w, 'bantRigelStation', R, !!w.flags.stationHit, function () { return T('missions.m07.r.bantRigelStation'); }, 10);
+      bant(w, 'bantVegaDepot', V, pOK && Phase.is(w, 'depot') && Phase.since(w) > 20, function () { return T('missions.m07.r.bantVegaDepot'); });
 
       if (sunk >= 1 && !w.flags.firstSunk) {
         w.flags.firstSunk = true;

@@ -38,7 +38,13 @@
         "waveCEnemy": "全部压上去。",
         "fleetHit": "舰队有损伤，别让他们靠近。",
         "carrierHit": "晴空号受损，血量已经不到六成。",
-        "lastBomber": "最后一架轰炸机。别让它放弹。"
+        "lastBomber": "最后一架轰炸机。别让它放弹。",
+        "bantDenebEast": "翅膀还没热呢，轰炸机就来了！长庚，我要是蒙皮冒烟，你可别笑。",
+        "bantVegaSnow": "雪花把我的数字吃掉一半，今天只能靠眼睛。长庚，你也一样。",
+        "bantCapellaNorth": "我在。北面贴海来的，舰队背后没有别的东西挡着了。",
+        "bantAltairBombers": "重家伙来了，放弹之前拦下。拦得住，我就说一声还行。",
+        "bantDenebCarrier": "晴空号挨了一下！别让他们再来第二下！",
+        "bantVegaLate": "一路都在报数，我嗓子都干了。长庚，你没让我白报。"
       },
       "hud": {
         "east": "东面来袭，拦截轰炸机",

@@ -14,6 +14,15 @@
   var HOLD1 = { x: 0, z: -14000 }, HOLD2 = { x: 0, z: 21000 }, PAD = { x: 3000, z: 46000 };
   var OFFSET = 12000;           // 冬港编队伴飞的横向距离
 
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
+
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m13.r.' + key), gap: gap === undefined ? 1.0 : gap });
   }
@@ -278,6 +287,14 @@
         if (hf < 0.4 && !w.flags.mh40) { w.flags.mh40 = true; say(w, sx, 'cmd', 'mh40', 0.9); }
       }
       if (w.flags.landed && !w.flags.landSay) { w.flags.landSay = true; say(w, sx, 'cmd', 'landed', 1.0); }
+
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', w.time > 14 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m13.r.bantAltairRoll')); });
+      Phase.once(w, 'bantDenebManta', w.time > 60 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m13.r.bantDenebManta')); });
+      Phase.once(w, 'bantVegaWatch', w.time > 90 && !w.flags.wpFree && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m13.r.bantVegaWatch')); });
+      Phase.once(w, 'bantAltairRelay', relaysLeft(w) === 0 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m13.r.bantAltairRelay')); });
+      Phase.once(w, 'bantDenebWaveA', w.waves.A && Wave.alive(w, 'A') <= 2 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m13.r.bantDenebWaveA')); });
+      Phase.once(w, 'bantVegaFinal', w.flags.g2 && Phase.since(w) > 10 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m13.r.bantVegaFinal')); });
 
       var d2 = mt.alive ? Math.max(0, Math.round(M3.dist(mt.pos, M3.V(PAD.x, 0, PAD.z)) / 1000)) : 0;
       w.objectiveSub = T('missions.m13.hud.sub1') + (mt.alive ? Math.round(mt.hp / mt.maxHp * 100) : 0) + T('missions.m13.hud.sub2') + rem +

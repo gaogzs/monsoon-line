@@ -218,6 +218,20 @@
         Phase.once(w, 'm01BoatLow', S.boat.alive && S.boat.hp < S.boat.maxHp * 0.4, function () { say(w, SEXT, T('missions.m01.r.boatLow'), 'cmd', 0.9); });
       }
 
+      /* ---------- 队长的闲话（一次性，错开触发） ---------- */
+      Phase.once(w, 'm01BantAltairCheckIn', Phase.is(w, 'hail') && w.time > 22 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m01.r.bantAltairCheckIn'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm01BantVegaHold', Phase.is(w, 'hail') && S.identified && w.time - S.identAt > 6 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m01.r.bantVegaHold'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm01BantAltairNotUs', !Phase.is(w, 'hail') && w.time - S.shotAt > 25 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m01.r.bantAltairNotUs'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm01BantVegaLow', Phase.is(w, 'counter') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m01.r.bantVegaLow'), 'ally', 0.8);
+      });
+
       /* 打了中立的群岛国飞机：提醒一次 */
       if (!S.warnedNeutral) {
         for (i = 0; i < S.neutrals.length; i++) {

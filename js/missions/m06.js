@@ -20,6 +20,17 @@
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
   }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
+  }
   function hz(a, b) { var dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz); }
 
   /* 战区里"东"与"南"的世界方向（axis 180：东 = 世界 −x，南 = 世界 +z） */
@@ -112,13 +123,14 @@
       spawnWingman(w, 2, -200, 18, -300);
       spawnWingman(w, 3, 200, 18, -300);
 
-      var S = w.m06 = { A: [], jam: [], aew: [], allies: [], dw: null, out: false, bait: null };
+      var S = w.m06 = { A: [], jam: [], aew: [], allies: [], leads: [], dw: null, out: false, bait: null };
 
       /* 友军：三个小队（旗舰 / 海燕 / 贼鸥），都能飞到 18 km 以上 */
       var words = ['VEGA', 'CAPELLA', 'ARCTURUS'], wx = [-5200, 5200, 0];
       for (i = 0; i < 3; i++) {
         var sq = spawnAlliedSquad(w, { word: words[i], x: wx[i], y: 17000 + i * 150, z: -26000 - (i === 2 ? 2500 : 0), fwd: M3.V(0, 0, 1), speed: 330, skill: 0.7 });
         S.allies.push(sq.lead);
+        S.leads.push(sq.lead);
         for (var di = 0; di < sq.drones.length; di++) S.allies.push(sq.drones[di]);
       }
       /* 己方预警机 SEXTANT：在战区西侧（世界 +x），离东侧伏击点最远 */
@@ -224,6 +236,16 @@
         w.objective = T('missions.m06.hud.finish');
         w.objectiveSub = T('missions.m06.hud.finishSub', { n: hostileAlive(w, S) });
       }
+
+      /* 队友闲聊（VEGA / CAPELLA / ARCTURUS 的小队长机） */
+      var V = S.leads[0], C = S.leads[1], R = S.leads[2], pOK = w.player.alive;
+      if (S.out && !S.outT) S.outT = w.time;
+      bant(w, 'bantVegaAltitude', V, pOK && Phase.is(w, 'engage') && Phase.since(w) > 25, function () { return T('missions.m06.r.bantVegaAltitude'); });
+      bant(w, 'bantArcFirstKill', R, live(S.A) < S.A.length && !S.out, function () { return T('missions.m06.r.bantArcFirstKill'); });
+      bant(w, 'bantCapellaHome', C, pOK && Phase.is(w, 'engage') && Phase.since(w) > 75, function () { return T('missions.m06.r.bantCapellaHome'); });
+      bant(w, 'bantArcQuiet', R, Phase.is(w, 'bait') && Phase.since(w) > 12, function () { return T('missions.m06.r.bantArcQuiet'); });
+      bant(w, 'bantCapellaAmbush', C, !!w.flags.ambush && w.time - w.waveAT > 30, function () { return T('missions.m06.r.bantCapellaAmbush'); });
+      bant(w, 'bantVegaDwOut', V, !!S.outT && w.time - S.outT > 15, function () { return T('missions.m06.r.bantVegaDwOut'); });
 
       /* 友军损失播报（一次） */
       var lost = S.allies.length - live(S.allies);

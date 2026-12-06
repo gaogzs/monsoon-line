@@ -179,6 +179,19 @@
         say(w, SEXT, T('missions.m05.r.brief1'), 'cmd', 0.9);
         say(w, SEXT, T('missions.m05.r.brief2'), 'cmd', 1.0);
       });
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm05BantAltairCheckIn', Phase.is(w, 'clear') && w.time > 20 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m05.r.bantAltairCheckIn'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm05BantRigelShips', Phase.is(w, 'survey') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m05.r.bantRigelShips'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm05BantAltairNorth', Phase.is(w, 'assault') && Phase.since(w) > 30 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m05.r.bantAltairNorth'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm05BantRigelJam', Phase.is(w, 'jam') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m05.r.bantRigelJam'), 'ally', 0.8);
+      });
       if (w.detected && !S.spotted && w.time > 5) { S.spotted = true; say(w, SEXT, T('missions.m05.r.spotted'), 'cmd', 1.0); }
       Phase.once(w, 'm05Radar', radars === 0, function () { say(w, SEXT, T('missions.m05.r.radarDown'), 'cmd', 1.0); });
       Phase.once(w, 'm05Arr', S.arrA && S.arrB, function () { say(w, SEXT, T('missions.m05.r.arrived'), 'cmd', 1.0); });

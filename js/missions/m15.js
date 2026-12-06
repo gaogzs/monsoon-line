@@ -15,6 +15,15 @@
   var COUNT = 840;                         // 14 min
   var PLAT = { x: 0, z: 12000 };
 
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
+
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m15.r.' + key), gap: gap === undefined ? 1.0 : gap });
   }
@@ -232,6 +241,11 @@
         var as = assets(w)[i];
         if (as.alive && as.hp < as.maxHp * 0.6 && !as._warn) { as._warn = true; say(w, sx, 'cmd', 'assetHit', 1.0); }
       }
+
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', w.time > 20 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m15.r.bantAltairRoll')); });
+      Phase.once(w, 'bantAntares', w.time > 120 && w.time < 175 && bantOK(w), function () { bantSay(w, 'ANTARES', T('missions.m15.r.bantAntares')); });
+      Phase.once(w, 'bantCapella', w.truceLeft <= 200 && w.truceLeft > 70 && bantOK(w), function () { bantSay(w, 'CAPELLA', T('missions.m15.r.bantCapella')); });
 
       var pend = Wave.pending(w), foes = Wave.alive(w);
       w.objectiveSub = T('missions.m15.hud.sub1') + clock(w.truceLeft) + T('missions.m15.hud.sub2') + Math.round(w.plat.hp / w.plat.maxHp * 100) + '%' +

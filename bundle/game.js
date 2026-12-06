@@ -9504,6 +9504,20 @@ Registry.campaign({
         Phase.once(w, 'm01BoatLow', S.boat.alive && S.boat.hp < S.boat.maxHp * 0.4, function () { say(w, SEXT, T('missions.m01.r.boatLow'), 'cmd', 0.9); });
       }
 
+      /* ---------- 队长的闲话（一次性，错开触发） ---------- */
+      Phase.once(w, 'm01BantAltairCheckIn', Phase.is(w, 'hail') && w.time > 22 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m01.r.bantAltairCheckIn'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm01BantVegaHold', Phase.is(w, 'hail') && S.identified && w.time - S.identAt > 6 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m01.r.bantVegaHold'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm01BantAltairNotUs', !Phase.is(w, 'hail') && w.time - S.shotAt > 25 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m01.r.bantAltairNotUs'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm01BantVegaLow', Phase.is(w, 'counter') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m01.r.bantVegaLow'), 'ally', 0.8);
+      });
+
       /* 打了中立的群岛国飞机：提醒一次 */
       if (!S.warnedNeutral) {
         for (i = 0; i < S.neutrals.length; i++) {
@@ -9757,6 +9771,20 @@ Registry.campaign({
       /* 敌方巡逻编队：玩家靠近、或拆掉第一座中继后放开 */
       if (!S.patrolOut && S.patrol[0] && (M3.dist(p.pos, S.patrol[0].pos) < 26000 || relays <= 2 || w.time > 420)) releasePatrol(w);
 
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm02BantCapellaCloud', w.time > 30 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m02.r.bantCapellaCloud'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm02BantRigelNext', Phase.is(w, 'relays') && Phase.since(w) > 18 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m02.r.bantRigelNext'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm02BantCapellaHome', Phase.is(w, 'defend') && Phase.since(w) > 25 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m02.r.bantCapellaHome'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm02BantRigelJam', Phase.is(w, 'finish') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m02.r.bantRigelJam'), 'ally', 0.8);
+      });
+
       /* 防波堤告警 */
       if (S.bw.alive) {
         if (S.baseMark < 1 && S.bw.hp < S.bw.maxHp * 0.7) { S.baseMark = 1; say(w, SEXT, T('missions.m02.r.base70'), 'cmd', 0.9); say(w, S.allies[1].lead.label, T('missions.m02.r.allyHold'), 'ally', 0.8); }
@@ -9993,6 +10021,24 @@ Registry.campaign({
         }
       }
 
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm03BantArcturusNoise', w.time > 75 && S.allies[2].lead.alive, function () {
+        say(w, S.allies[2].lead.label, T('missions.m03.r.bantArcturusNoise'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm03BantVegaCold', w.time > 130 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m03.r.bantVegaCold'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm03BantCapellaLine', S.lock < 91 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m03.r.bantCapellaLine'), 'ally', 0.8);
+      });
+      if (S.dwSaid && !S.dwSaidAt) S.dwSaidAt = w.time;
+      Phase.once(w, 'm03BantArcturusSlow', S.dwSaid && w.time - S.dwSaidAt > 14 && S.allies[2].lead.alive, function () {
+        say(w, S.allies[2].lead.label, T('missions.m03.r.bantArcturusSlow'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm03BantVegaAbove', Phase.is(w, 'reinforce') && Phase.since(w) > 18 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m03.r.bantVegaAbove'), 'ally', 0.8);
+      });
+
       /* 水准号受损提醒 */
       if (S.datum.alive && S.mark < 1 && S.datum.hp < S.datum.maxHp * 0.6) { S.mark = 1; say(w, SEXT, T('missions.m03.r.datumHit'), 'cmd', 0.9); }
     },
@@ -10225,6 +10271,21 @@ Registry.campaign({
       for (i = 0; i < 3; i++) if (!S.enemies[i].alive) k++;
       Phase.once(w, 'm04K1', k >= 1, function () { say(w, S.allies[1].lead.label, T('missions.m04.r.kill1'), 'ally', 0.8); });
       Phase.once(w, 'm04K3', k >= 3, function () { say(w, SEXT, T('missions.m04.r.kill3'), 'cmd', 1.0); });
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm04BantDenebHulls', Phase.is(w, 'identify') && w.time > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m04.r.bantDenebHulls'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm04BantVegaSalvo', Phase.is(w, 'engage') && Phase.since(w) > 40 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m04.r.bantVegaSalvo'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm04BantDenebSplit', Phase.is(w, 'convoy') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m04.r.bantDenebSplit'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm04BantDenebSkin', Phase.is(w, 'finish') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m04.r.bantDenebSkin'), 'ally', 0.8);
+        if (S.allies[0].lead.alive) say(w, S.allies[0].lead.label, T('missions.m04.r.bantVegaReply'), 'ally', 2.5);
+      });
+
       /* 中立船离开 */
       Phase.once(w, 'm04Left1', leftN(S) >= 1, function () { say(w, SEXT, T('missions.m04.r.left1'), 'cmd', 1.0); });
       Phase.once(w, 'm04Left3', leftN(S) >= 3, function () { say(w, SEXT, T('missions.m04.r.left3'), 'cmd', 1.0); });
@@ -10456,6 +10517,19 @@ Registry.campaign({
         say(w, SEXT, T('missions.m05.r.brief1'), 'cmd', 0.9);
         say(w, SEXT, T('missions.m05.r.brief2'), 'cmd', 1.0);
       });
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm05BantAltairCheckIn', Phase.is(w, 'clear') && w.time > 20 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m05.r.bantAltairCheckIn'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm05BantRigelShips', Phase.is(w, 'survey') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m05.r.bantRigelShips'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm05BantAltairNorth', Phase.is(w, 'assault') && Phase.since(w) > 30 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m05.r.bantAltairNorth'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm05BantRigelJam', Phase.is(w, 'jam') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m05.r.bantRigelJam'), 'ally', 0.8);
+      });
       if (w.detected && !S.spotted && w.time > 5) { S.spotted = true; say(w, SEXT, T('missions.m05.r.spotted'), 'cmd', 1.0); }
       Phase.once(w, 'm05Radar', radars === 0, function () { say(w, SEXT, T('missions.m05.r.radarDown'), 'cmd', 1.0); });
       Phase.once(w, 'm05Arr', S.arrA && S.arrB, function () { say(w, SEXT, T('missions.m05.r.arrived'), 'cmd', 1.0); });
@@ -10530,6 +10604,17 @@ Registry.campaign({
   }
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
+  }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
   }
   function hz(a, b) { var dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz); }
 
@@ -10623,13 +10708,14 @@ Registry.campaign({
       spawnWingman(w, 2, -200, 18, -300);
       spawnWingman(w, 3, 200, 18, -300);
 
-      var S = w.m06 = { A: [], jam: [], aew: [], allies: [], dw: null, out: false, bait: null };
+      var S = w.m06 = { A: [], jam: [], aew: [], allies: [], leads: [], dw: null, out: false, bait: null };
 
       /* 友军：三个小队（旗舰 / 海燕 / 贼鸥），都能飞到 18 km 以上 */
       var words = ['VEGA', 'CAPELLA', 'ARCTURUS'], wx = [-5200, 5200, 0];
       for (i = 0; i < 3; i++) {
         var sq = spawnAlliedSquad(w, { word: words[i], x: wx[i], y: 17000 + i * 150, z: -26000 - (i === 2 ? 2500 : 0), fwd: M3.V(0, 0, 1), speed: 330, skill: 0.7 });
         S.allies.push(sq.lead);
+        S.leads.push(sq.lead);
         for (var di = 0; di < sq.drones.length; di++) S.allies.push(sq.drones[di]);
       }
       /* 己方预警机 SEXTANT：在战区西侧（世界 +x），离东侧伏击点最远 */
@@ -10736,6 +10822,16 @@ Registry.campaign({
         w.objectiveSub = T('missions.m06.hud.finishSub', { n: hostileAlive(w, S) });
       }
 
+      /* 队友闲聊（VEGA / CAPELLA / ARCTURUS 的小队长机） */
+      var V = S.leads[0], C = S.leads[1], R = S.leads[2], pOK = w.player.alive;
+      if (S.out && !S.outT) S.outT = w.time;
+      bant(w, 'bantVegaAltitude', V, pOK && Phase.is(w, 'engage') && Phase.since(w) > 25, function () { return T('missions.m06.r.bantVegaAltitude'); });
+      bant(w, 'bantArcFirstKill', R, live(S.A) < S.A.length && !S.out, function () { return T('missions.m06.r.bantArcFirstKill'); });
+      bant(w, 'bantCapellaHome', C, pOK && Phase.is(w, 'engage') && Phase.since(w) > 75, function () { return T('missions.m06.r.bantCapellaHome'); });
+      bant(w, 'bantArcQuiet', R, Phase.is(w, 'bait') && Phase.since(w) > 12, function () { return T('missions.m06.r.bantArcQuiet'); });
+      bant(w, 'bantCapellaAmbush', C, !!w.flags.ambush && w.time - w.waveAT > 30, function () { return T('missions.m06.r.bantCapellaAmbush'); });
+      bant(w, 'bantVegaDwOut', V, !!S.outT && w.time - S.outT > 15, function () { return T('missions.m06.r.bantVegaDwOut'); });
+
       /* 友军损失播报（一次） */
       var lost = S.allies.length - live(S.allies);
       if (lost >= 2 && !w.flags.lossWarn) {
@@ -10799,6 +10895,17 @@ Registry.campaign({
   }
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
+  }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
   }
   function hz(a, b) { var dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz); }
 
@@ -11006,6 +11113,15 @@ Registry.campaign({
       }
       if (Phase.is(w, 'search')) w.objectiveSub = T('missions.m07.hud.searchSub');
 
+      /* 队友闲聊（VEGA = allies[0]，RIGEL = allies[1]） */
+      var V = S.allies[0], R = S.allies[1], pOK = p.alive;
+      bant(w, 'bantRigelSearch', R, pOK && Phase.is(w, 'search') && Phase.since(w) > 30, function () { return T('missions.m07.r.bantRigelSearch'); });
+      bant(w, 'bantVegaCloud', V, pOK && Phase.is(w, 'search') && Phase.since(w) > 85, function () { return T('missions.m07.r.bantVegaCloud'); });
+      bant(w, 'bantRigelEscort', R, pOK && Phase.is(w, 'convoy') && Phase.since(w) > 15, function () { return T('missions.m07.r.bantRigelEscort'); });
+      bant(w, 'bantRigelWaveA', R, !!w.waves.A && w.time - w.waveAT > 12, function () { return T('missions.m07.r.bantRigelWaveA'); });
+      bant(w, 'bantRigelStation', R, !!w.flags.stationHit, function () { return T('missions.m07.r.bantRigelStation'); }, 10);
+      bant(w, 'bantVegaDepot', V, pOK && Phase.is(w, 'depot') && Phase.since(w) > 20, function () { return T('missions.m07.r.bantVegaDepot'); });
+
       if (sunk >= 1 && !w.flags.firstSunk) {
         w.flags.firstSunk = true;
         say(w, 'VEGA-1', 'ally', T('missions.m07.r.sunk1'), 1.0);
@@ -11071,6 +11187,17 @@ Registry.campaign({
   }
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
+  }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
   }
   function hostileAir(w) {
     var n = 0;
@@ -11273,6 +11400,15 @@ Registry.campaign({
         w.flags.carrierHit = true;
         say(w, NAVAL_NAMED.humpback, 'cmd', T('missions.m08.r.carrierHit'), 1.0);
       }
+      /* 队友闲聊（allies：ALTAIR / VEGA / DENEB / CAPELLA 的小队长机） */
+      var AL = S.allies[0], VG = S.allies[1], DN = S.allies[2], CP = S.allies[3], pOK = w.player.alive;
+      bant(w, 'bantDenebEast', DN, pOK && Phase.is(w, 'east') && Phase.since(w) > 20, function () { return T('missions.m08.r.bantDenebEast'); });
+      bant(w, 'bantVegaSnow', VG, pOK && Phase.is(w, 'east') && Phase.since(w) > 55, function () { return T('missions.m08.r.bantVegaSnow'); });
+      bant(w, 'bantCapellaNorth', CP, Phase.is(w, 'north') && Phase.since(w) > 15, function () { return T('missions.m08.r.bantCapellaNorth'); });
+      bant(w, 'bantAltairBombers', AL, Phase.is(w, 'bombers') && Phase.since(w) > 25, function () { return T('missions.m08.r.bantAltairBombers'); });
+      bant(w, 'bantDenebCarrier', DN, !!w.flags.carrierHit, function () { return T('missions.m08.r.bantDenebCarrier'); }, 8);
+      bant(w, 'bantVegaLate', VG, pOK && !!w.waves.B && w.time - w.waveBT > 90, function () { return T('missions.m08.r.bantVegaLate'); });
+
       if (!w.flags.lastBomber && w.waves.B && bn === 1) {
         w.flags.lastBomber = true;
         say(w, CALLSIGN.awacs, 'cmd', T('missions.m08.r.lastBomber'), 1.0);
@@ -11335,6 +11471,17 @@ Registry.campaign({
   }
   function say(w, who, cls, tx, gap) {
     w.radio.raw({ who: who, cls: cls, tx: tx, gap: gap === undefined ? 1.0 : gap });
+  }
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
   }
   function hz(a, b) { var dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz); }
   function hostileAir(w) {
@@ -11498,6 +11645,15 @@ Registry.campaign({
       w.objective = T('missions.m09.hud.' + key);
       w.objectiveSub = T('missions.m09.hud.' + key + 'Sub', { n: Math.max(0, Math.round(sl.hp / sl.maxHp * 100)), m: live(S.reeds) });
 
+      /* 队友闲聊（allies：ARCTURUS / ANTARES / DENEB 的小队长机） */
+      var AR = S.allies[0], AN = S.allies[1], DN = S.allies[2], pOK = p.alive;
+      bant(w, 'bantAntaresStart', AN, pOK && Phase.is(w, 'suppress') && Phase.since(w) > 18, function () { return T('missions.m09.r.bantAntaresStart'); });
+      bant(w, 'bantDenebHands', DN, pOK && Phase.is(w, 'suppress') && Phase.since(w) > 60, function () { return T('missions.m09.r.bantDenebHands'); });
+      bant(w, 'bantArcCairn', AR, !!w.flags.cairnNear, function () { return T('missions.m09.r.bantArcCairn'); }, 12);
+      bant(w, 'bantAntaresFire', AN, !!w.flags.cairnFire, function () { return T('missions.m09.r.bantAntaresFire'); }, 6);
+      bant(w, 'bantDenebEast', DN, pOK && Phase.is(w, 'reinforce') && Phase.since(w) > 15, function () { return T('missions.m09.r.bantDenebEast'); });
+      bant(w, 'bantArcStrike', AR, pOK && Phase.is(w, 'strike') && Phase.since(w) > 20, function () { return T('missions.m09.r.bantArcStrike'); });
+
       if (!w.flags.baseHit && (S.breakwater.hp < S.breakwater.maxHp * 0.7 || S.shoal.hp < S.shoal.maxHp * 0.7)) {
         w.flags.baseHit = true;
         say(w, CALLSIGN.awacs, 'cmd', T('missions.m09.r.baseHit'), 1.0);
@@ -11591,6 +11747,18 @@ Registry.campaign({
       { do: 'strike', weapon: weapon, pick: function (t) { return (t.team === 0 && t.ship) ? 0 : null; }, rangeK: 0.8, alt: alt, shots: shots, timeout: 220 },
       { do: 'egress', wp: M3.V(-70000, 0, 14000), alt: 3000 }
     ]);
+  }
+
+  /* 队友闲聊：一次性、说话人活着才开口、条件成立后再等 delay 秒、两句之间至少隔 22 s */
+  function bant(w, flag, ally, cond, getTx, delay) {
+    if (w.flags[flag] || !ally || !ally.alive || !cond) return;
+    w.bantSeen = w.bantSeen || {};
+    if (w.bantSeen[flag] === undefined) w.bantSeen[flag] = w.time;
+    if (w.time - w.bantSeen[flag] < (delay || 0) || w.time - (w.bantT === undefined ? -99 : w.bantT) < 22) return;
+    Phase.once(w, flag, true, function () {
+      w.bantT = w.time;
+      say(w, ally.label, 'ally', getTx(), 1.0);
+    });
   }
 
   Registry.mission({
@@ -11750,6 +11918,15 @@ Registry.campaign({
           break;
         }
       }
+      /* 队友闲聊（allies：ALTAIR / VEGA / DENEB 的小队长机；时限类按剩余时间触发，避开 SEXTANT 的报时点） */
+      var AL = S.allies[0], VG = S.allies[1], DN = S.allies[2], pOK = w.player.alive, going = !w.flags.enough && left > 0;
+      bant(w, 'bantDenebWindow', DN, pOK && Phase.is(w, 'contact') && Phase.since(w) > 25, function () { return T('missions.m10.r.bantDenebWindow'); });
+      bant(w, 'bantAltairNoBase', AL, pOK && going && left <= 700, function () { return T('missions.m10.r.bantAltairNoBase'); });
+      bant(w, 'bantVegaFirst', VG, !!w.flags.first, function () { return T('missions.m10.r.bantVegaFirst'); }, 20);
+      bant(w, 'bantDenebEast', DN, pOK && Phase.is(w, 'strike') && Phase.since(w) > 20, function () { return T('missions.m10.r.bantDenebEast'); });
+      bant(w, 'bantVegaClock', VG, pOK && going && left <= 380, function () { return T('missions.m10.r.bantVegaClock'); });
+      bant(w, 'bantAltairLast', AL, pOK && going && left <= 150, function () { return T('missions.m10.r.bantAltairLast'); });
+
       if (sunk >= 1 && !w.flags.first) { w.flags.first = true; say(w, 'ALTAIR-1', 'ally', T('missions.m10.r.first'), 1.0); }
     },
 
@@ -11815,6 +11992,15 @@ Registry.campaign({
 (function () {
   var COUNT = 720;                     // 倒计时（秒）
   var FLAG_MARKS = [0.75, 0.5, 0.25];
+
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
 
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m11.r.' + key), gap: gap === undefined ? 1.0 : gap });
@@ -12090,6 +12276,14 @@ Registry.campaign({
       /* 武库舰沉没 */
       if (!ars.alive && !w.flags.arsDown) { w.flags.arsDown = true; say(w, sx, 'cmd', 'arsDown', 1.0); }
 
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', w.time > 14 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m11.r.bantAltairRoll')); });
+      Phase.once(w, 'bantDenebWing', w.time > 40 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m11.r.bantDenebWing')); });
+      Phase.once(w, 'bantVegaSteady', Phase.is(w, 'suppress') && Phase.since(w) > 12 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m11.r.bantVegaSteady')); });
+      Phase.once(w, 'bantAltairFlag', (w.flags.flagMark || 0) >= 1 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m11.r.bantAltairFlag')); });
+      Phase.once(w, 'bantDenebSeg', w.segDone >= 1 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m11.r.bantDenebSeg')); });
+      Phase.once(w, 'bantVegaWaveB', w.waves.B && Wave.alive(w, 'B') <= 3 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m11.r.bantVegaWaveB')); });
+
       w.objectiveSub = T('missions.m11.hud.sub1') + clock(w.salvoLeft) + T('missions.m11.hud.sub2') +
         (ars.alive ? Math.round(ars.hp / ars.maxHp * 100) + '%' : T('missions.m11.hud.sunk')) +
         T('missions.m11.hud.sub3') + shipsLeft + T('missions.m11.hud.sub4') + Math.round(ff * 100) + '%';
@@ -12143,6 +12337,15 @@ Registry.campaign({
    ============================================================ */
 (function () {
   var BLIND_FROM = 240, BLIND_TO = 420;     // 第 4–7 分钟
+
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
 
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m12.r.' + key), gap: gap === undefined ? 1.0 : gap });
@@ -12390,6 +12593,14 @@ Registry.campaign({
         w.radio.raw({ who: (w.flags.blind && !w.flags.back) ? w.sq.VEGA.lead.label : sx, cls: (w.flags.blind && !w.flags.back) ? 'ally' : 'cmd', tx: T('missions.m12.r.baseLow'), gap: 1.0 });
       }
 
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', !w.flags.blind && w.time > 20 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m12.r.bantAltairRoll')); });
+      Phase.once(w, 'bantDenebJam', !w.flags.blind && w.time > 150 && mags > 0 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m12.r.bantDenebJam')); });
+      Phase.once(w, 'bantVegaBlind', w.flags.blind && !w.flags.back && Phase.since(w) > 40 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m12.r.bantVegaBlind')); });
+      Phase.once(w, 'bantAltairBlind', w.flags.blind && !w.flags.back && Phase.since(w) > 100 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m12.r.bantAltairBlind')); });
+      Phase.once(w, 'bantDenebBack', w.flags.back && Phase.since(w) > 10 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m12.r.bantDenebBack')); });
+      Phase.once(w, 'bantVegaAfter', w.flags.back && mags > 0 && Phase.since(w) > 60 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m12.r.bantVegaAfter')); });
+
       var sub = T('missions.m12.hud.sub1') + mags + T('missions.m12.hud.sub2') + Math.round(bf * 100) + '%';
       if (inBlind) sub += T('missions.m12.hud.sub3') + clock(BLIND_TO - w.time);
       w.objectiveSub = sub;
@@ -12439,6 +12650,15 @@ Registry.campaign({
 (function () {
   var HOLD1 = { x: 0, z: -14000 }, HOLD2 = { x: 0, z: 21000 }, PAD = { x: 3000, z: 46000 };
   var OFFSET = 12000;           // 冬港编队伴飞的横向距离
+
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
 
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m13.r.' + key), gap: gap === undefined ? 1.0 : gap });
@@ -12705,6 +12925,14 @@ Registry.campaign({
       }
       if (w.flags.landed && !w.flags.landSay) { w.flags.landSay = true; say(w, sx, 'cmd', 'landed', 1.0); }
 
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', w.time > 14 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m13.r.bantAltairRoll')); });
+      Phase.once(w, 'bantDenebManta', w.time > 60 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m13.r.bantDenebManta')); });
+      Phase.once(w, 'bantVegaWatch', w.time > 90 && !w.flags.wpFree && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m13.r.bantVegaWatch')); });
+      Phase.once(w, 'bantAltairRelay', relaysLeft(w) === 0 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m13.r.bantAltairRelay')); });
+      Phase.once(w, 'bantDenebWaveA', w.waves.A && Wave.alive(w, 'A') <= 2 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m13.r.bantDenebWaveA')); });
+      Phase.once(w, 'bantVegaFinal', w.flags.g2 && Phase.since(w) > 10 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m13.r.bantVegaFinal')); });
+
       var d2 = mt.alive ? Math.max(0, Math.round(M3.dist(mt.pos, M3.V(PAD.x, 0, PAD.z)) / 1000)) : 0;
       w.objectiveSub = T('missions.m13.hud.sub1') + (mt.alive ? Math.round(mt.hp / mt.maxHp * 100) : 0) + T('missions.m13.hud.sub2') + rem +
         T('missions.m13.hud.sub3') + aaLeft(w) + T('missions.m13.hud.sub4') + d2 + ' km';
@@ -12756,6 +12984,15 @@ Registry.campaign({
    整备：座头鲸「晴空号」（后沿）。失败（剧情）：友军旗舰抹香鲸沉没。
    ============================================================ */
 (function () {
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
+
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m14.r.' + key), gap: gap === undefined ? 1.0 : gap });
   }
@@ -12984,6 +13221,14 @@ Registry.campaign({
       if (w.flagship.alive && fh < 0.5 && !w.flags.fh50) { w.flags.fh50 = true; w.radio.raw({ who: shipName(w.flagship), cls: 'ally', tx: T('missions.m14.r.fh50'), gap: 0.9 }); }
       if (w.flagship.alive && fh < 0.25 && !w.flags.fh25) { w.flags.fh25 = true; w.radio.raw({ who: shipName(w.flagship), cls: 'ally', tx: T('missions.m14.r.fh25'), gap: 0.9 }); }
 
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', w.time > 14 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m14.r.bantAltairRoll')); });
+      Phase.once(w, 'bantCapellaHome', w.time > 45 && bantOK(w), function () { bantSay(w, 'CAPELLA', T('missions.m14.r.bantCapellaHome')); });
+      Phase.once(w, 'bantArcturusJam', w.waves.A && Wave.alive(w, 'A') <= 3 && bantOK(w), function () { bantSay(w, 'ARCTURUS', T('missions.m14.r.bantArcturusJam')); });
+      Phase.once(w, 'bantVegaCmd', Phase.is(w, 'cmd') && Phase.since(w) > 15 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m14.r.bantVegaCmd')); });
+      Phase.once(w, 'bantDenebLast', w.flags.cmdDown && Phase.since(w) > 12 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m14.r.bantDenebLast')); });
+      Phase.once(w, 'bantCapellaFlag', w.flags.fh50 && Phase.since(w) > 5 && bantOK(w), function () { bantSay(w, 'CAPELLA', T('missions.m14.r.bantCapellaFlag')); });
+
       w.objectiveSub = T('missions.m14.hud.sub1') + (w.cmd.alive ? Math.round(w.cmd.hp / w.cmd.maxHp * 100) + '%' : T('missions.m14.hud.done')) +
         T('missions.m14.hud.sub2') + (w.depot.alive ? Math.round(w.depot.hp / w.depot.maxHp * 100) + '%' : T('missions.m14.hud.done')) +
         T('missions.m14.hud.sub3') + (w.dunk.alive ? Math.round(w.dunk.hp / w.dunk.maxHp * 100) + '%' : T('missions.m14.hud.done')) +
@@ -13035,6 +13280,15 @@ Registry.campaign({
 (function () {
   var COUNT = 840;                         // 14 min
   var PLAT = { x: 0, z: 12000 };
+
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
 
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m15.r.' + key), gap: gap === undefined ? 1.0 : gap });
@@ -13253,6 +13507,11 @@ Registry.campaign({
         var as = assets(w)[i];
         if (as.alive && as.hp < as.maxHp * 0.6 && !as._warn) { as._warn = true; say(w, sx, 'cmd', 'assetHit', 1.0); }
       }
+
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', w.time > 20 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m15.r.bantAltairRoll')); });
+      Phase.once(w, 'bantAntares', w.time > 120 && w.time < 175 && bantOK(w), function () { bantSay(w, 'ANTARES', T('missions.m15.r.bantAntares')); });
+      Phase.once(w, 'bantCapella', w.truceLeft <= 200 && w.truceLeft > 70 && bantOK(w), function () { bantSay(w, 'CAPELLA', T('missions.m15.r.bantCapella')); });
 
       var pend = Wave.pending(w), foes = Wave.alive(w);
       w.objectiveSub = T('missions.m15.hud.sub1') + clock(w.truceLeft) + T('missions.m15.hud.sub2') + Math.round(w.plat.hp / w.plat.maxHp * 100) + '%' +

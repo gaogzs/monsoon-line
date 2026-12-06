@@ -199,6 +199,20 @@
       /* 敌方巡逻编队：玩家靠近、或拆掉第一座中继后放开 */
       if (!S.patrolOut && S.patrol[0] && (M3.dist(p.pos, S.patrol[0].pos) < 26000 || relays <= 2 || w.time > 420)) releasePatrol(w);
 
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm02BantCapellaCloud', w.time > 30 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m02.r.bantCapellaCloud'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm02BantRigelNext', Phase.is(w, 'relays') && Phase.since(w) > 18 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m02.r.bantRigelNext'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm02BantCapellaHome', Phase.is(w, 'defend') && Phase.since(w) > 25 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m02.r.bantCapellaHome'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm02BantRigelJam', Phase.is(w, 'finish') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m02.r.bantRigelJam'), 'ally', 0.8);
+      });
+
       /* 防波堤告警 */
       if (S.bw.alive) {
         if (S.baseMark < 1 && S.bw.hp < S.bw.maxHp * 0.7) { S.baseMark = 1; say(w, SEXT, T('missions.m02.r.base70'), 'cmd', 0.9); say(w, S.allies[1].lead.label, T('missions.m02.r.allyHold'), 'ally', 0.8); }

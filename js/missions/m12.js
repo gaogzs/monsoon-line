@@ -16,6 +16,15 @@
 (function () {
   var BLIND_FROM = 240, BLIND_TO = 420;     // 第 4–7 分钟
 
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
+
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m12.r.' + key), gap: gap === undefined ? 1.0 : gap });
   }
@@ -261,6 +270,14 @@
         w.flags.baseLow = true;
         w.radio.raw({ who: (w.flags.blind && !w.flags.back) ? w.sq.VEGA.lead.label : sx, cls: (w.flags.blind && !w.flags.back) ? 'ally' : 'cmd', tx: T('missions.m12.r.baseLow'), gap: 1.0 });
       }
+
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', !w.flags.blind && w.time > 20 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m12.r.bantAltairRoll')); });
+      Phase.once(w, 'bantDenebJam', !w.flags.blind && w.time > 150 && mags > 0 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m12.r.bantDenebJam')); });
+      Phase.once(w, 'bantVegaBlind', w.flags.blind && !w.flags.back && Phase.since(w) > 40 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m12.r.bantVegaBlind')); });
+      Phase.once(w, 'bantAltairBlind', w.flags.blind && !w.flags.back && Phase.since(w) > 100 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m12.r.bantAltairBlind')); });
+      Phase.once(w, 'bantDenebBack', w.flags.back && Phase.since(w) > 10 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m12.r.bantDenebBack')); });
+      Phase.once(w, 'bantVegaAfter', w.flags.back && mags > 0 && Phase.since(w) > 60 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m12.r.bantVegaAfter')); });
 
       var sub = T('missions.m12.hud.sub1') + mags + T('missions.m12.hud.sub2') + Math.round(bf * 100) + '%';
       if (inBlind) sub += T('missions.m12.hud.sub3') + clock(BLIND_TO - w.time);

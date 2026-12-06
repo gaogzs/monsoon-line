@@ -193,6 +193,21 @@
       for (i = 0; i < 3; i++) if (!S.enemies[i].alive) k++;
       Phase.once(w, 'm04K1', k >= 1, function () { say(w, S.allies[1].lead.label, T('missions.m04.r.kill1'), 'ally', 0.8); });
       Phase.once(w, 'm04K3', k >= 3, function () { say(w, SEXT, T('missions.m04.r.kill3'), 'cmd', 1.0); });
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm04BantDenebHulls', Phase.is(w, 'identify') && w.time > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m04.r.bantDenebHulls'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm04BantVegaSalvo', Phase.is(w, 'engage') && Phase.since(w) > 40 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m04.r.bantVegaSalvo'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm04BantDenebSplit', Phase.is(w, 'convoy') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m04.r.bantDenebSplit'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm04BantDenebSkin', Phase.is(w, 'finish') && Phase.since(w) > 20 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m04.r.bantDenebSkin'), 'ally', 0.8);
+        if (S.allies[0].lead.alive) say(w, S.allies[0].lead.label, T('missions.m04.r.bantVegaReply'), 'ally', 2.5);
+      });
+
       /* 中立船离开 */
       Phase.once(w, 'm04Left1', leftN(S) >= 1, function () { say(w, SEXT, T('missions.m04.r.left1'), 'cmd', 1.0); });
       Phase.once(w, 'm04Left3', leftN(S) >= 3, function () { say(w, SEXT, T('missions.m04.r.left3'), 'cmd', 1.0); });

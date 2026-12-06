@@ -199,6 +199,24 @@
         }
       }
 
+      /* 队长的闲话（一次性，错开触发） */
+      Phase.once(w, 'm03BantArcturusNoise', w.time > 75 && S.allies[2].lead.alive, function () {
+        say(w, S.allies[2].lead.label, T('missions.m03.r.bantArcturusNoise'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm03BantVegaCold', w.time > 130 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m03.r.bantVegaCold'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm03BantCapellaLine', S.lock < 91 && S.allies[1].lead.alive, function () {
+        say(w, S.allies[1].lead.label, T('missions.m03.r.bantCapellaLine'), 'ally', 0.8);
+      });
+      if (S.dwSaid && !S.dwSaidAt) S.dwSaidAt = w.time;
+      Phase.once(w, 'm03BantArcturusSlow', S.dwSaid && w.time - S.dwSaidAt > 14 && S.allies[2].lead.alive, function () {
+        say(w, S.allies[2].lead.label, T('missions.m03.r.bantArcturusSlow'), 'ally', 0.8);
+      });
+      Phase.once(w, 'm03BantVegaAbove', Phase.is(w, 'reinforce') && Phase.since(w) > 18 && S.allies[0].lead.alive, function () {
+        say(w, S.allies[0].lead.label, T('missions.m03.r.bantVegaAbove'), 'ally', 0.8);
+      });
+
       /* 水准号受损提醒 */
       if (S.datum.alive && S.mark < 1 && S.datum.hp < S.datum.maxHp * 0.6) { S.mark = 1; say(w, SEXT, T('missions.m03.r.datumHit'), 'cmd', 0.9); }
     },

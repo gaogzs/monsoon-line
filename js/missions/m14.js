@@ -7,6 +7,15 @@
    整备：座头鲸「晴空号」（后沿）。失败（剧情）：友军旗舰抹香鲸沉没。
    ============================================================ */
 (function () {
+  /* 队友闲聊：同一关两句之间至少隔 20 s；说话人不在了就不说 */
+  function bantOK(w) { return w.time - (w.flags.bantAt === undefined ? -99 : w.flags.bantAt) >= 20; }
+  function bantSay(w, word, tx, gap) {
+    var l = w.sq[word] && w.sq[word].lead;
+    if (!l || !l.alive) return;
+    w.flags.bantAt = w.time;
+    w.radio.raw({ who: l.label, cls: 'ally', tx: tx, gap: gap === undefined ? 1.6 : gap });
+  }
+
   function say(w, who, cls, key, gap) {
     w.radio.raw({ who: who, cls: cls, tx: T('missions.m14.r.' + key), gap: gap === undefined ? 1.0 : gap });
   }
@@ -234,6 +243,14 @@
       var fh = w.flagship.alive ? w.flagship.hp / w.flagship.maxHp : 0;
       if (w.flagship.alive && fh < 0.5 && !w.flags.fh50) { w.flags.fh50 = true; w.radio.raw({ who: shipName(w.flagship), cls: 'ally', tx: T('missions.m14.r.fh50'), gap: 0.9 }); }
       if (w.flagship.alive && fh < 0.25 && !w.flags.fh25) { w.flags.fh25 = true; w.radio.raw({ who: shipName(w.flagship), cls: 'ally', tx: T('missions.m14.r.fh25'), gap: 0.9 }); }
+
+      /* ---- 队友闲聊（小队长机）---- */
+      Phase.once(w, 'bantAltairRoll', w.time > 14 && bantOK(w), function () { bantSay(w, 'ALTAIR', T('missions.m14.r.bantAltairRoll')); });
+      Phase.once(w, 'bantCapellaHome', w.time > 45 && bantOK(w), function () { bantSay(w, 'CAPELLA', T('missions.m14.r.bantCapellaHome')); });
+      Phase.once(w, 'bantArcturusJam', w.waves.A && Wave.alive(w, 'A') <= 3 && bantOK(w), function () { bantSay(w, 'ARCTURUS', T('missions.m14.r.bantArcturusJam')); });
+      Phase.once(w, 'bantVegaCmd', Phase.is(w, 'cmd') && Phase.since(w) > 15 && bantOK(w), function () { bantSay(w, 'VEGA', T('missions.m14.r.bantVegaCmd')); });
+      Phase.once(w, 'bantDenebLast', w.flags.cmdDown && Phase.since(w) > 12 && bantOK(w), function () { bantSay(w, 'DENEB', T('missions.m14.r.bantDenebLast')); });
+      Phase.once(w, 'bantCapellaFlag', w.flags.fh50 && Phase.since(w) > 5 && bantOK(w), function () { bantSay(w, 'CAPELLA', T('missions.m14.r.bantCapellaFlag')); });
 
       w.objectiveSub = T('missions.m14.hud.sub1') + (w.cmd.alive ? Math.round(w.cmd.hp / w.cmd.maxHp * 100) + '%' : T('missions.m14.hud.done')) +
         T('missions.m14.hud.sub2') + (w.depot.alive ? Math.round(w.depot.hp / w.depot.maxHp * 100) + '%' : T('missions.m14.hud.done')) +
