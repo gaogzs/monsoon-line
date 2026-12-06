@@ -6621,6 +6621,28 @@ section('KA-7 默认挂载与携带量重量', () => {
   else ok('KA-7 默认挂载：翼下 TOR-3 ×2 + 内埋 CLA-4 ×2 按组落位，弹药池 drm 30 / mrm 12，满挂 loadFactor ' + lf6.toFixed(3) + '，打光 CLA-4 后减轻');
 });
 
+section('对白呼号统一英文', () => {
+  /* 任务对白与文本里的空军呼号一律写英文（玩家例外，固定叫「长庚」）：
+     预警机写 SEXTANT 不写「六分仪」，冬港 / 干井写 WINTERPORT / DRYWELL，友军小队写 ALTAIR 等英文词、不写中文星名，
+     也不出现 VESPER（玩家在对白里是「长庚」）。整串都是中英对照的 UI 标签（「干井 DRYWELL」之类）不在此列。 */
+  const bad = [];
+  const fs17 = require('fs'), path17 = require('path');
+  const dir = path17.join(ROOT, 'locales/zh-CN/text');
+  const files = [];
+  ['missions', 'win', 'fail'].forEach(d => fs17.readdirSync(path17.join(dir, d)).forEach(f => { if (/\.json$/.test(f)) files.push(path17.join(dir, d, f)); }));
+  files.push(path17.join(dir, 'data/voices.json'));
+  const LABELS = new Set(['冬港 WINTERPORT', 'WINTERPORT · 冬港', '干井 DRYWELL', 'DRYWELL · 干井']);
+  const words = ['六分仪', '冬港', '干井', '牛郎', '织女', '天津', '五车', '参宿', '大火', 'VESPER'];
+  const walk = (x, f, k) => {
+    if (x && typeof x === 'object') { for (const kk of Object.keys(x)) walk(x[kk], f, k + '.' + kk); return; }
+    if (typeof x !== 'string' || LABELS.has(x.trim())) return;
+    words.forEach(w => { if (x.indexOf(w) >= 0) bad.push(path17.relative(ROOT, f) + ' ' + k + ' 里有「' + w + '」，对白里的呼号应写英文'); });
+  };
+  files.forEach(f => walk(JSON.parse(fs17.readFileSync(f, 'utf8')), f, ''));
+  if (bad.length) bad.slice(0, 8).forEach(fail);
+  else ok('对白呼号统一英文：' + files.length + ' 个任务文本里没有「六分仪 / 冬港 / 干井 / 中文星名 / VESPER」');
+});
+
 section('无线电发声人只写英文', () => {
   /* 战斗 UI 上的呼号是「中文 ENGLISH」，但无线电栏 / 通话记录里的发声人只写英文：渲染时过 radioName() */
   const bad = [];
