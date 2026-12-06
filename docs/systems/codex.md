@@ -199,6 +199,14 @@ if (typeof e.mount === 'function') e.mount();   // DOM 就位之后再挂
 
 **`geo1` 的世界地图**（v3.8）：正文里放一个 `<canvas class="cx-world" id="cxWorldCv">`，`mount()` 取到它后调 `WorldMap.draw(cvs, { markers: [{ lat: 12, lon: 134 }] })`，十字标出分水群岛。地图本身（经纬网、旧 / 现海岸线、气候叠加层、季风线）画在 `js/ui/worldmap.js`，数据在 `js/data/geo/world.js`（见 [modules.md](modules.md)）。`mount()` 在没有 `WorldMap` 或没有 canvas 时静默返回。
 
+**势力页（`f1`–`f7`）的世界地图**：正文在左，右边一张 360×208 的带标注世界图（宽度不够时叠到正文下面，样式 `.cx-fac`）。
+条目用 `_cxFacHtml(正文)` 生成左右两栏的 html，用 `_cxFacMount({ zones, markers })` 当 `mount`（两个函数在 `js/ui/codex/_lib.js`），
+画布 id 固定 `cxFacCv`。`zones` 是 `WorldMap.draw` 的新选项：`[{ lat, lon, rx, ry, label?, below? }]`，画半透明绿色椭圆加虚线边，
+`rx` / `ry` 是经度 / 纬度方向的半宽（度），`label` 默认画在椭圆上方（`below: true` 画下方），超出画布会自动内缩。
+区域位置是**示意**：取自 `tools/build/gen-geo.js` 里的板块点（上游 u1–u5、下游 d1–d3、南回 s1–s3、极北 p1–p5）和各页正文写明的位置
+（环外是东面的环礁，分水群岛国与调节场管理局的设施都在 12°N 134°E 的分水海域）。除分水群岛国与管理局外，每张图都带一个标着「分水」的十字。
+标签文字在各 `codex/fN.json` 的 `map.label`，共用的图注与「分水」在 `codex/facmap.json`。
+
 **全部是 `innerHTML` 直拼**：条目里的 HTML（`<table class="cx-table">` `<h4>` `<span class="am">`）会原样生效；`title` / `sub` 缺字段就渲染成字面量 `undefined`。
 
 进入路径：`js/boot/main.js` 里 `else if (go === 'codex') { $.buildCodex(); $.show('codex'); }`。所以图鉴是**懒求值**——不点进去就不会执行 `build()`。

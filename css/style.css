@@ -243,6 +243,13 @@ canvas#cv{ position:fixed; inset:0; width:100%; height:100%; display:block; z-in
 .cx-table td .d{ color:var(--txt-d); font-size:11px; }
 .cx-table td b{ color:var(--cy); }
 .cx-world{ display:block; width:100%; max-width:760px; height:auto; border:1px solid var(--line); background:#060b10; margin:8px 0 6px; }
+
+/* 势力页：正文在左，右边一张带标注的中小号世界地图（宽度不够时叠到正文下面） */
+.cx-fac{ display:flex; gap:26px; align-items:flex-start; }
+.cx-fac-main{ flex:1 1 0; min-width:0; }
+.cx-fac-map{ flex:0 0 360px; max-width:42%; position:sticky; top:8px; }
+.cx-fac-cv{ display:block; width:100%; height:auto; border:1px solid var(--line); background:#060b10; margin:4px 0 6px; }
+@media (max-width:900px){ .cx-fac{ flex-direction:column; } .cx-fac-map{ flex:none; max-width:100%; width:100%; position:static; } }
 .cx-note{ font-size:12.5px; color:var(--txt-d); line-height:1.85; margin:0 0 14px; }
 .cx-fly{ display:inline-block; font-size:9px; padding:0 4px; margin-left:5px;
   border:1px solid var(--green); color:var(--green); vertical-align:middle;

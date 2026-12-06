@@ -29047,6 +29047,27 @@ function _cxFill(html) {
     return f ? String(f()) : all;
   });
 }
+
+/* ============================================================
+   势力页（f1–f7）：正文在左，右边一张带标注的中小号世界地图
+   _cxFacHtml(正文)  → 左右两栏的 html；地图画布 id 固定为 cxFacCv
+   _cxFacMount({ zones, markers }) → 条目的 mount：把区域高亮 / 标记画上去
+   地图本身画在 js/ui/worldmap.js；区域位置是示意（取自 tools/build/gen-geo.js 的板块点与各页正文写明的位置）。
+   所有势力图上都有一个标着「分水」的十字，方便对照战场在哪。
+   ============================================================ */
+function _cxFacHtml(body) {
+  return '<div class="cx-fac"><div class="cx-fac-main">' + body + '</div>' +
+    '<aside class="cx-fac-map"><canvas class="cx-fac-cv" id="cxFacCv" width="360" height="208"></canvas>' +
+    '<p class="uv-tiny">' + T('codex.facmap.note') + '</p></aside></div>';
+}
+
+function _cxFacMount(opt) {
+  return function () {
+    var cvs = document.getElementById('cxFacCv');
+    if (!cvs || typeof WorldMap === 'undefined') return;
+    WorldMap.draw(cvs, { zones: opt.zones || [], markers: opt.markers || [], climate: false });
+  };
+}
 ;
 
 /* ==== js/ui/codex/_schema.js ==== */
@@ -31497,6 +31518,8 @@ var UnitView = (function () {
 
    WorldMap.draw(canvas, opts)
      opts.markers   [{ lat, lon, label? }]  用绿色十字标出，label 在十字右上
+     opts.zones     [{ lat, lon, rx, ry, label?, below? }]  高亮一片区域（势力范围示意）：半透明绿色椭圆 + 虚线边，
+                    rx / ry 是经度 / 纬度方向的半宽（度）；label 画在椭圆上方（below:true 画在下方），超出画布边缘时自动内缩
      opts.focus     { lat, lon, span }       放大到以 (lat, lon) 为中心、横向 span 度；缺省 = 整张世界图
      opts.climate   false 时不画气候叠加层（缺省画）
 
@@ -31608,6 +31631,20 @@ var WorldMap = (function () {
       ctx.fillText(T('ui.worldmap.WorldMap.draw.monsoon'), Math.max(4, X(win.lon0) + 4), Y(M.lat) + 13);
     }
 
+    /* ---- 区域高亮（势力页）：半透明椭圆 + 虚线边 + 文字，画在标记下面 ---- */
+    var zn = opts.zones || [];
+    ctx.font = '11px Consolas,monospace';
+    for (j = 0; j < zn.length; j++) {
+      var zx = X(zn[j].lon), zy = Y(zn[j].lat), zrx = zn[j].rx * k, zry = zn[j].ry * k;
+      ctx.fillStyle = 'rgba(79,224,138,0.16)'; ctx.strokeStyle = MARK; ctx.lineWidth = 1.1; dash(ctx, [4, 3]);
+      ctx.beginPath(); ctx.ellipse(zx, zy, zrx, zry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); dash(ctx, []);
+      if (zn[j].label) {
+        var tw = ctx.measureText(zn[j].label).width, tx = Math.min(Math.max(4, zx - tw / 2), W - tw - 4);
+        var ty = zn[j].below ? zy + zry + 13 : zy - zry - 5;
+        ctx.fillStyle = MARK; ctx.textAlign = 'left'; ctx.fillText(zn[j].label, tx, Math.min(Math.max(12, ty), H - 4));
+      }
+    }
+
     /* ---- 标记：十字 + 文字 ---- */
     var mk = opts.markers || [];
     ctx.lineWidth = 1.4; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'left';
@@ -31660,7 +31697,17 @@ order: 120,
   id: 'f1',
   title: T('codex.f1.title'),
   sub: T('codex.f1.sub'),
-  html: T('codex.f1.html')
+  html: _cxFacHtml(T('codex.f1.html')),
+  mount: _cxFacMount({
+  zones: [
+    { lat: 40, lon: 24, rx: 36, ry: 13, label: T('codex.f1.map.label') },
+    { lat: 30, lon: -12, rx: 13, ry: 9 },
+    { lat: 42, lon: 66, rx: 22, ry: 10 },
+    { lat: 46, lon: 100, rx: 20, ry: 9 },
+    { lat: 58, lon: 50, rx: 25, ry: 6 }
+  ],
+  markers: [{ lat: 12, lon: 134, label: T('codex.facmap.divide') }]
+  })
 });
 ;
 
@@ -31671,7 +31718,15 @@ order: 130,
   id: 'f2',
   title: T('codex.f2.title'),
   sub: T('codex.f2.sub'),
-  html: T('codex.f2.html')
+  html: _cxFacHtml(T('codex.f2.html')),
+  mount: _cxFacMount({
+  zones: [
+    { lat: -1, lon: 46, rx: 40, ry: 8.5, label: T('codex.f2.map.label'), below: true },
+    { lat: 2, lon: 0, rx: 13, ry: 6 },
+    { lat: 5.5, lon: 110, rx: 19, ry: 4.5 }
+  ],
+  markers: [{ lat: 12, lon: 134, label: T('codex.facmap.divide') }]
+  })
 });
 ;
 
@@ -31682,7 +31737,13 @@ order: 140,
   id: 'f3',
   title: T('codex.f3.title'),
   sub: T('codex.f3.sub'),
-  html: T('codex.f3.html')
+  html: _cxFacHtml(T('codex.f3.html')),
+  mount: _cxFacMount({
+  zones: [
+    { lat: 12, lon: 134, rx: 5, ry: 5, label: T('codex.f3.map.label'), below: true }
+  ],
+  markers: []
+  })
 });
 ;
 
@@ -31693,7 +31754,13 @@ order: 150,
   id: 'f4',
   title: T('codex.f4.title'),
   sub: T('codex.f4.sub'),
-  html: T('codex.f4.html')
+  html: _cxFacHtml(T('codex.f4.html')),
+  mount: _cxFacMount({
+  zones: [
+    { lat: 12, lon: 134, rx: 9, ry: 8, label: T('codex.f4.map.label'), below: true }
+  ],
+  markers: []
+  })
 });
 ;
 
@@ -31705,7 +31772,15 @@ order: 160,
   id: 'f5',
   title: T('codex.f5.title'),
   sub: T('codex.f5.sub'),
-  html: T('codex.f5.html')
+  html: _cxFacHtml(T('codex.f5.html')),
+  mount: _cxFacMount({
+  zones: [
+    { lat: -33, lon: 62, rx: 38, ry: 12, label: T('codex.f5.map.label'), below: true },
+    { lat: -32, lon: 12, rx: 11, ry: 8 },
+    { lat: -31, lon: 106, rx: 15, ry: 7 }
+  ],
+  markers: [{ lat: 12, lon: 134, label: T('codex.facmap.divide') }]
+  })
 });
 ;
 
@@ -31716,7 +31791,17 @@ order: 170,
   id: 'f6',
   title: T('codex.f6.title'),
   sub: T('codex.f6.sub'),
-  html: T('codex.f6.html')
+  html: _cxFacHtml(T('codex.f6.html')),
+  mount: _cxFacMount({
+  zones: [
+    { lat: 78, lon: 28, rx: 58, ry: 5.5, label: T('codex.f6.map.label'), below: true },
+    { lat: 73, lon: -34, rx: 38, ry: 5 },
+    { lat: 77, lon: 128, rx: 40, ry: 5.5 },
+    { lat: 64, lon: 12, rx: 26, ry: 3.5 },
+    { lat: 63, lon: 112, rx: 16, ry: 3 }
+  ],
+  markers: [{ lat: 12, lon: 134, label: T('codex.facmap.divide') }]
+  })
 });
 ;
 
@@ -31727,7 +31812,13 @@ order: 180,
   id: 'f7',
   title: T('codex.f7.title'),
   sub: T('codex.f7.sub'),
-  html: T('codex.f7.html')
+  html: _cxFacHtml(T('codex.f7.html')),
+  mount: _cxFacMount({
+  zones: [
+    { lat: 3, lon: 171, rx: 13, ry: 10, label: T('codex.f7.map.label'), below: true }
+  ],
+  markers: [{ lat: 12, lon: 134, label: T('codex.facmap.divide') }]
+  })
 });
 ;
 

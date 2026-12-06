@@ -11,6 +11,8 @@
 
    WorldMap.draw(canvas, opts)
      opts.markers   [{ lat, lon, label? }]  用绿色十字标出，label 在十字右上
+     opts.zones     [{ lat, lon, rx, ry, label?, below? }]  高亮一片区域（势力范围示意）：半透明绿色椭圆 + 虚线边，
+                    rx / ry 是经度 / 纬度方向的半宽（度）；label 画在椭圆上方（below:true 画在下方），超出画布边缘时自动内缩
      opts.focus     { lat, lon, span }       放大到以 (lat, lon) 为中心、横向 span 度；缺省 = 整张世界图
      opts.climate   false 时不画气候叠加层（缺省画）
 
@@ -120,6 +122,20 @@ var WorldMap = (function () {
       ctx.stroke(); dash(ctx, []);
       ctx.fillStyle = AMBER; ctx.font = '10px Consolas,monospace'; ctx.textAlign = 'left';
       ctx.fillText(T('ui.worldmap.WorldMap.draw.monsoon'), Math.max(4, X(win.lon0) + 4), Y(M.lat) + 13);
+    }
+
+    /* ---- 区域高亮（势力页）：半透明椭圆 + 虚线边 + 文字，画在标记下面 ---- */
+    var zn = opts.zones || [];
+    ctx.font = '11px Consolas,monospace';
+    for (j = 0; j < zn.length; j++) {
+      var zx = X(zn[j].lon), zy = Y(zn[j].lat), zrx = zn[j].rx * k, zry = zn[j].ry * k;
+      ctx.fillStyle = 'rgba(79,224,138,0.16)'; ctx.strokeStyle = MARK; ctx.lineWidth = 1.1; dash(ctx, [4, 3]);
+      ctx.beginPath(); ctx.ellipse(zx, zy, zrx, zry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); dash(ctx, []);
+      if (zn[j].label) {
+        var tw = ctx.measureText(zn[j].label).width, tx = Math.min(Math.max(4, zx - tw / 2), W - tw - 4);
+        var ty = zn[j].below ? zy + zry + 13 : zy - zry - 5;
+        ctx.fillStyle = MARK; ctx.textAlign = 'left'; ctx.fillText(zn[j].label, tx, Math.min(Math.max(12, ty), H - 4));
+      }
     }
 
     /* ---- 标记：十字 + 文字 ---- */

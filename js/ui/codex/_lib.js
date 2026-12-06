@@ -118,3 +118,24 @@ function _cxFill(html) {
     return f ? String(f()) : all;
   });
 }
+
+/* ============================================================
+   势力页（f1–f7）：正文在左，右边一张带标注的中小号世界地图
+   _cxFacHtml(正文)  → 左右两栏的 html；地图画布 id 固定为 cxFacCv
+   _cxFacMount({ zones, markers }) → 条目的 mount：把区域高亮 / 标记画上去
+   地图本身画在 js/ui/worldmap.js；区域位置是示意（取自 tools/build/gen-geo.js 的板块点与各页正文写明的位置）。
+   所有势力图上都有一个标着「分水」的十字，方便对照战场在哪。
+   ============================================================ */
+function _cxFacHtml(body) {
+  return '<div class="cx-fac"><div class="cx-fac-main">' + body + '</div>' +
+    '<aside class="cx-fac-map"><canvas class="cx-fac-cv" id="cxFacCv" width="360" height="208"></canvas>' +
+    '<p class="uv-tiny">' + T('codex.facmap.note') + '</p></aside></div>';
+}
+
+function _cxFacMount(opt) {
+  return function () {
+    var cvs = document.getElementById('cxFacCv');
+    if (!cvs || typeof WorldMap === 'undefined') return;
+    WorldMap.draw(cvs, { zones: opt.zones || [], markers: opt.markers || [], climate: false });
+  };
+}
