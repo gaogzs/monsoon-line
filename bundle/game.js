@@ -2125,6 +2125,15 @@ function uiCallsign(label) {
   if (!m || CS_FRIENDLY_WORDS.indexOf(m[1]) < 0) return label;
   return T('data.callsigns.air.CS_FRIENDLY.' + m[1]) + ' ' + label;
 }
+
+/* 无线电栏 / 通话记录里的发声人只写英文呼号：敌方单位的 label 是「旱沟 DRYGULLY-2」这种中英对照（战斗 UI 用），
+   冬港是「WINTERPORT · 冬港」，这里把中文和分隔符去掉，只留英文部分。
+   没有任何英文字母的名字（只有中文的舰名之类）原样返回。label 本身不改，探针与逻辑照旧读它。 */
+function radioName(who) {
+  if (!who || typeof who !== 'string') return who;
+  var en = who.replace(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef·・]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return /[A-Za-z]/.test(en) ? en : who;
+}
 ;
 
 /* ==== js/data/callsigns/naval.js ==== */
@@ -30420,7 +30429,7 @@ var Radio = (function () {
     d.className = 'rad-line ' + (L.cls || 'ally') + (L.cls === 'fx' ? ' radiofx' : '');
     var k = distortFn ? (distortFn() || 0) : 0;
     var tx = (k >= GARBLE_MIN && GARBLE_CLS[L.cls || 'ally'] && !L.nogarble) ? garble(L.tx, k) : L.tx;
-    d.innerHTML = (L.who ? '<span class="who">' + L.who + '</span>' : '') +
+    d.innerHTML = (L.who ? '<span class="who">' + radioName(L.who) + '</span>' : '') +
       '<span class="tx">' + tx + '</span>';
     b.appendChild(d);
     live.push({ node: d, t: lifeOf(L) });
@@ -36190,7 +36199,7 @@ order: 20,
     for (var i = log.length - 1; i >= 0; i--) {
       var e = log[i];
       html += '<div class="rl ' + e.cls + (e.dropped ? ' dropped' : '') + '">' +
-        (e.who ? '<span class="who">' + e.who + '</span>' : '') + '<span class="tx">' + e.tx + '</span></div>';
+        (e.who ? '<span class="who">' + radioName(e.who) + '</span>' : '') + '<span class="tx">' + e.tx + '</span></div>';
     }
     box.innerHTML = html || '<div class="rl empty">' + T('html.pause.radio_empty') + '</div>';
   }

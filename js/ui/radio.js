@@ -159,7 +159,7 @@ var Radio = (function () {
     d.className = 'rad-line ' + (L.cls || 'ally') + (L.cls === 'fx' ? ' radiofx' : '');
     var k = distortFn ? (distortFn() || 0) : 0;
     var tx = (k >= GARBLE_MIN && GARBLE_CLS[L.cls || 'ally'] && !L.nogarble) ? garble(L.tx, k) : L.tx;
-    d.innerHTML = (L.who ? '<span class="who">' + L.who + '</span>' : '') +
+    d.innerHTML = (L.who ? '<span class="who">' + radioName(L.who) + '</span>' : '') +
       '<span class="tx">' + tx + '</span>';
     b.appendChild(d);
     live.push({ node: d, t: lifeOf(L) });

@@ -6621,6 +6621,20 @@ section('KA-7 默认挂载与携带量重量', () => {
   else ok('KA-7 默认挂载：翼下 TOR-3 ×2 + 内埋 CLA-4 ×2 按组落位，弹药池 drm 30 / mrm 12，满挂 loadFactor ' + lf6.toFixed(3) + '，打光 CLA-4 后减轻');
 });
 
+section('无线电发声人只写英文', () => {
+  /* 战斗 UI 上的呼号是「中文 ENGLISH」，但无线电栏 / 通话记录里的发声人只写英文：渲染时过 radioName() */
+  const bad = [];
+  const rn = sandbox.radioName;
+  const cases = [['旱沟 DRYGULLY-2', 'DRYGULLY-2'], ['WINTERPORT · 冬港', 'WINTERPORT'], ['长庚 VESPER-2', 'VESPER-2'], ['VESPER-1', 'VESPER-1'], ['SEXTANT', 'SEXTANT'], ['信风号', '信风号'], ['', '']];
+  cases.forEach(c => { if (rn(c[0]) !== c[1]) bad.push('radioName(' + JSON.stringify(c[0]) + ') 应为 ' + JSON.stringify(c[1]) + '，实际 ' + JSON.stringify(rn(c[0]))); });
+  const src = require('fs').readFileSync(require('path').join(ROOT, 'js/ui/radio.js'), 'utf8');
+  if (src.indexOf('radioName(L.who)') < 0) bad.push('js/ui/radio.js 渲染发声人时应过 radioName');
+  const psrc = require('fs').readFileSync(require('path').join(ROOT, 'js/ui/screens/pause.js'), 'utf8');
+  if (psrc.indexOf('radioName(e.who)') < 0) bad.push('暂停菜单的通话记录渲染发声人时应过 radioName');
+  if (bad.length) bad.forEach(fail);
+  else ok('无线电发声人：中英对照的呼号在无线电栏与通话记录里只显示英文部分，纯中文名原样保留');
+});
+
 section('说明页', () => {
   /* 飞行手册（六个页签）与暂停菜单速查：结构完整、没有渲染残留、按键表里的键真的有绑定、文案不写具体数值 */
   const bad = [];

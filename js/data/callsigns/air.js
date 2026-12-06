@@ -130,3 +130,12 @@ function uiCallsign(label) {
   if (!m || CS_FRIENDLY_WORDS.indexOf(m[1]) < 0) return label;
   return T('data.callsigns.air.CS_FRIENDLY.' + m[1]) + ' ' + label;
 }
+
+/* 无线电栏 / 通话记录里的发声人只写英文呼号：敌方单位的 label 是「旱沟 DRYGULLY-2」这种中英对照（战斗 UI 用），
+   冬港是「WINTERPORT · 冬港」，这里把中文和分隔符去掉，只留英文部分。
+   没有任何英文字母的名字（只有中文的舰名之类）原样返回。label 本身不改，探针与逻辑照旧读它。 */
+function radioName(who) {
+  if (!who || typeof who !== 'string') return who;
+  var en = who.replace(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef·・]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return /[A-Za-z]/.test(en) ? en : who;
+}

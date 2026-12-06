@@ -44,7 +44,7 @@
     for (var i = log.length - 1; i >= 0; i--) {
       var e = log[i];
       html += '<div class="rl ' + e.cls + (e.dropped ? ' dropped' : '') + '">' +
-        (e.who ? '<span class="who">' + e.who + '</span>' : '') + '<span class="tx">' + e.tx + '</span></div>';
+        (e.who ? '<span class="who">' + radioName(e.who) + '</span>' : '') + '<span class="tx">' + e.tx + '</span></div>';
     }
     box.innerHTML = html || '<div class="rl empty">' + T('html.pause.radio_empty') + '</div>';
   }
