@@ -405,6 +405,10 @@
       $.text(ctx, t.ac ? (t.ac.name + ' ' + t.ac.cn) : t.shipClass, tx, ly, col, 'bold 12px Consolas,monospace', 'left');
       ly += 14;
       if (t.label) { $.text(ctx, uiCallsign(t.label), tx, ly, col, $.FS, 'left'); ly += 14; }
+      /* 战斗定位：读单位自己文件里的 role（飞机 AIRCRAFT[].role、舰船 SHIPS[].role）。
+         没有 role 的单位（地面设施等）不画这一行，下面的行自然上移。 */
+      var roleTxt = (t.ac && t.ac.role) || (t.ship && t.ship.role) || (t.platform && t.platform.role) || null;
+      if (roleTxt) { $.text(ctx, roleTxt, tx, ly, $.DIM, $.FS, 'left'); ly += 14; }
     } else {
       $.text(ctx, label, tx, ly, col, 'bold 12px Consolas,monospace', 'left');
       ly += 14;
