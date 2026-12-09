@@ -83,7 +83,6 @@ Registry.mission({
           off: M3.rnd(-2500, 2500)
         });
       }
-      batchCallsigns(spec, 60 + b * 8);
       queue.push({ list: spec, bearing: brg, spawnT: 0, spawned: false });
     }
     w.skQueue = queue;
@@ -140,8 +139,7 @@ Registry.mission({
           x: px, y: e.alt, z: pz,
           fwd: fwd, speed: M3.rnd(280, 380),
           special: SK_FITS[e.ac].sp, loadout: SK_FITS[e.ac].lo,
-          skill: e.skill,
-          callsign: e.cs
+          skill: e.skill
         });
         foe.wave = w.skBatch + 1;
       }
